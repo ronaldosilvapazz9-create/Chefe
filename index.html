@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chefe dos Transportes — GRE Sertão Central</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        /* Modo Noturno Global */
+        body.dark-mode {
+            background-color: #090d16;
+            color: #e2e8f0;
+        }
+        body.dark-mode .bg-white {
+            background-color: #111827 !important;
+            border-color: #1f2937 !important;
+        }
+        body.dark-mode .bg-slate-50,
+        body.dark-mode .bg-slate-50\/50,
+        body.dark-mode .bg-slate-50\/60 {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
+        body.dark-mode .bg-slate-100 {
+            background-color: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-slate-900,
+        body.dark-mode .text-slate-800,
+        body.dark-mode .text-blue-950 {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-700,
+        body.dark-mode .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-slate-300,
+        body.dark-mode .border-slate-100 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode input,
+        body.dark-mode textarea,
+        body.dark-mode select {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #area-impressao-anexo2, #area-impressao-anexo2 * {
+                visibility: visible;
+            }
+            #area-impressao-anexo2 {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- TELA DE LOGIN                                             -->
+    <!-- ========================================================= -->
+    <section id="tela-login" class="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-slate-800/80 border border-slate-700/80 rounded-3xl p-7 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="mb-2 flex justify-center">
+                    <svg viewBox="0 0 280 265" class="w-40 h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Ônibus Escolar -->
+                        <g stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+                            <path d="M114 48 H218 C229 48 234 55 234 66 V142 C234 147 230 150 225 150 H114 Z" fill="#f9be19"/>
+                            <rect x="114" y="106" width="60" height="8" fill="#0f172a" stroke="none"/>
+                            <rect x="119" y="64" width="16" height="36" rx="2" fill="#ffffff"/>
+                            <rect x="141" y="64" width="14" height="52" rx="2" fill="#ffffff"/>
+                            <line x1="148" y1="64" x2="148" y2="116" stroke="#0f172a" stroke-width="2.5"/>
+                            <rect x="161" y="64" width="10" height="36" rx="2" fill="#ffffff"/>
+                            <path d="M179 61 C179 58 182 56 186 56 H222 C226 56 229 58 229 61 V105 C229 109 225 111 221 111 H187 C183 111 179 109 179 105 Z" fill="#0f172a"/>
+                            <path d="M183 67 H225 V101 C225 104 222 106 219 106 H189 C186 106 183 104 183 101 Z" fill="#ffffff" stroke="none"/>
+                            <line x1="199" y1="73" x2="193" y2="107" stroke="#0f172a" stroke-width="2.5"/>
+                            <line x1="207" y1="73" x2="213" y2="107" stroke="#0f172a" stroke-width="2.5"/>
+                            <rect x="167" y="70" width="7" height="18" rx="2" fill="#467297"/>
+                            <rect x="234" y="70" width="7" height="18" rx="2" fill="#467297"/>
+                            <path d="M183 120 L195 123 V128 L183 127 Z" fill="#ffffff"/>
+                            <path d="M225 120 L213 123 V128 L225 127 Z" fill="#ffffff"/>
+                            <line x1="197" y1="123" x2="211" y2="123" stroke="#0f172a" stroke-width="2.5"/>
+                            <line x1="197" y1="128" x2="211" y2="128" stroke="#0f172a" stroke-width="2.5"/>
+                            <line x1="182" y1="138" x2="227" y2="138" stroke="#0f172a" stroke-width="3"/>
+                            <circle cx="170" cy="148" r="14" fill="#2d4459"/>
+                            <circle cx="170" cy="148" r="5.5" fill="#cbd5e1" stroke-width="2"/>
+                            <path d="M208 150 H224 V156 C224 160 221 162 216 162 C211 162 208 160 208 156 Z" fill="#0f172a"/>
+                        </g>
+                        <!-- Cacto do Sertão -->
+                        <g stroke="#34d399" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M248 162 V122 C248 119 253 119 253 122 V162"/>
+                            <path d="M248 141 H243 C241 141 240 140 240 138 V130 C240 128 243 128 243 130 V137 H248"/>
+                            <path d="M253 137 H257 C259 137 260 136 260 134 V127 C260 125 257 125 257 127 V133 H253"/>
+                            <line x1="236" y1="162" x2="262" y2="162"/>
+                        </g>
+                        <!-- Motorista -->
+                        <g stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+                            <path d="M40 162 L46 126 C48 117 55 113 64 112 L74 120 L84 120 L94 112 C103 113 110 117 112 126 L118 162 Z" fill="#467297"/>
+                            <path d="M63 112 L70 127 L79 119 L71 109 Z" fill="#467297"/>
+                            <path d="M95 112 L88 127 L79 119 L87 109 Z" fill="#467297"/>
+                            <rect x="72" y="102" width="14" height="13" fill="#ffffff"/>
+                            <path d="M59 68 V86 C59 99 68 107 79 107 C90 107 99 99 99 86 V68 Z" fill="#ffffff"/>
+                            <path d="M59 77 C54 77 54 88 59 88" fill="#ffffff"/>
+                            <path d="M99 77 C104 77 104 88 99 88" fill="#ffffff"/>
+                            <path d="M66 74 Q70 72 73 74" fill="none" stroke-width="2.5"/>
+                            <path d="M85 74 Q88 72 92 74" fill="none" stroke-width="2.5"/>
+                            <circle cx="70" cy="80" r="2" fill="#0f172a" stroke="none"/>
+                            <circle cx="88" cy="80" r="2" fill="#0f172a" stroke="none"/>
+                            <path d="M79 81 V88 H81" fill="none" stroke-width="2.3"/>
+                            <path d="M73 94 Q79 99 85 94" fill="none" stroke-width="2.5"/>
+                            <path d="M55 58 C52 50 62 39 79 39 C96 39 106 50 103 58 L99 67 H59 Z" fill="#467297"/>
+                            <path d="M59 66 Q79 60 99 66 L97 72 Q79 67 61 72 Z" fill="#2d4459"/>
+                            <path d="M57 161 C59 147 68 141 79 141 C90 141 99 147 101 161" fill="none" stroke="#93c5fd" stroke-width="5.5"/>
+                            <rect x="52" y="148" width="16" height="13" rx="5" fill="#ffffff"/>
+                            <rect x="90" y="148" width="16" height="13" rx="5" fill="#ffffff"/>
+                        </g>
+                        <line x1="36" y1="162" x2="230" y2="162" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+                        <text x="140" y="210" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="44" letter-spacing="1.5" fill="#ffffff">CHEFE</text>
+                        <text x="140" y="234" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="15.5" letter-spacing="1.4" fill="#fbbf24">DOS TRANSPORTES</text>
+                    </svg>
+                </div>
+                <p class="text-slate-400 text-xs">GRE Sertão Central • Salgueiro - PE</p>
+            </div>
+
+            <form onsubmit="realizarLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Usuário</label>
+                    <input id="login-usuario" type="text" required placeholder="juliana, vania ou ronaldo" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-semibold text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Senha</label>
+                    <input id="login-senha" type="password" required placeholder="••••••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white font-semibold text-sm focus:outline-hidden focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div id="login-erro" class="hidden p-3 rounded-xl bg-red-500/20 border border-red-400/50 text-red-200 text-xs font-semibold text-center">
+                    Usuário ou senha inválidos. Acesso permitido apenas para Juliana, Vania ou Ronaldo.
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition cursor-pointer">
+                    Entrar no Sistema
+                </button>
+            </form>
+            <div class="mt-6 text-center text-[10px] text-slate-500">
+                desenvolvido por Ronaldo Paz
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PAINEL PRINCIPAL                                          -->
+    <!-- ========================================================= -->
+    <section id="painel-principal" class="hidden flex-1 flex flex-col">
+        <!-- Cabeçalho Superior Verticalizado e Limpo -->
+        <header class="bg-slate-900 text-white border-b border-slate-800">
+            <div class="max-w-4xl mx-auto px-4 pt-3 pb-6">
+                <!-- Barra Superior Discreta -->
+                <div class="flex items-center justify-between gap-2 text-xs text-slate-400 pb-3 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Usuário: <strong id="usuario-logado-nome" class="text-slate-200 uppercase"></strong></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="alternarPerfilTema()" id="btn-perfil-tema" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer" title="Alternar entre Perfil Dia e Perfil Noite">
+                            <span id="icone-perfil-tema">🌙</span>
+                            <span id="texto-perfil-tema">Perfil Noite</span>
+                        </button>
+                        <button onclick="abrirModalLembretes()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold transition cursor-pointer">
+                            <span>🔔 Lembretes</span>
+                            <span id="badge-dias-lembrete" class="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold"></span>
+                        </button>
+                        <button onclick="sairDoSistema()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-red-900/50 border border-slate-700 text-xs font-semibold text-slate-300 transition cursor-pointer">
+                            Sair
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Logo Verticalizado Sem Fundo -->
+                <div class="flex flex-col items-center text-center mt-4">
+                    <svg viewBox="0 0 280 265" class="w-40 sm:w-44 h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <g stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+                            <path d="M114 48 H218 C229 48 234 55 234 66 V142 C234 147 230 150 225 150 H114 Z" fill="#f9be19"/>
+                            <rect x="114" y="106" width="60" height="8" fill="#0f172a" stroke="none"/>
+                            <rect x="119" y="64" width="16" height="36" rx="2" fill="#ffffff"/>
+                            <rect x="141" y="64" width="14" height="52" rx="2" fill="#ffffff"/>
+                            <line x1="148" y1="64" x2="148" y2="116" stroke="#0f172a" stroke-width="2.5"/>
+                            <rect x="161" y="64" width="10" height="36" rx="2" fill="#ffffff"/>
+                            <path d="M179 61 C179 58 182 56 186 56 H222 C226 56 229 58 229 61 V105 C229 109 225 111 221 111 H187 C183 111 179 109 179 105 Z" fill="#0f172a"/>
+                            <path d="M183 67 H225 V101 C225 104 222 106 219 106 H189 C186 106 183 104 183 101 Z" fill="#ffffff" stroke="none"/>
+                            <line x1="199" y1="73" x2="193" y2="107" stroke="#0f172a" stroke-width="2.5"/>
+                            <line x1="207" y1="73" x2="213" y2="107" stroke="#0f172a" stroke-width="2.5"/>
+                            <rect x="167" y="70" width="7" height="18" rx="2" fill="#467297"/>
+                            <rect x="234" y="70" width="7" height="18" rx="2" fill="#467297"/>
+                            <path d="M183 120 L195 123 V128 L183 127 Z" fill="#ffffff"/>
+                            <path d="M225 120 L213 123 V128 L225 127 Z" fill="#ffffff"/>
+                            <line x1="197" y1="123" x2="211" y2="123" stroke="#0f172a" stroke-width="2.5"/>
+                            <line x1="197" y1="128" x2="211" y2="128" stroke="#0f172a" stroke-width="2.5"/>
+                            <line x1="182" y1="138" x2="227" y2="138" stroke="#0f172a" stroke-width="3"/>
+                            <circle cx="170" cy="148" r="14" fill="#2d4459"/>
+                            <circle cx="170" cy="148" r="5.5" fill="#cbd5e1" stroke-width="2"/>
+                            <path d="M208 150 H224 V156 C224 160 221 162 216 162 C211 162 208 160 208 156 Z" fill="#0f172a"/>
+                        </g>
+                        <g stroke="#34d399" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M248 162 V122 C248 119 253 119 253 122 V162"/>
+                            <path d="M248 141 H243 C241 141 240 140 240 138 V130 C240 128 243 128 243 130 V137 H248"/>
+                            <path d="M253 137 H257 C259 137 260 136 260 134 V127 C260 125 257 125 257 127 V133 H253"/>
+                            <line x1="236" y1="162" x2="262" y2="162"/>
+                        </g>
+                        <g stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+                            <path d="M40 162 L46 126 C48 117 55 113 64 112 L74 120 L84 120 L94 112 C103 113 110 117 112 126 L118 162 Z" fill="#467297"/>
+                            <path d="M63 112 L70 127 L79 119 L71 109 Z" fill="#467297"/>
+                            <path d="M95 112 L88 127 L79 119 L87 109 Z" fill="#467297"/>
+                            <rect x="72" y="102" width="14" height="13" fill="#ffffff"/>
+                            <path d="M59 68 V86 C59 99 68 107 79 107 C90 107 99 99 99 86 V68 Z" fill="#ffffff"/>
+                            <path d="M59 77 C54 77 54 88 59 88" fill="#ffffff"/>
+                            <path d="M99 77 C104 77 104 88 99 88" fill="#ffffff"/>
+                            <path d="M66 74 Q70 72 73 74" fill="none" stroke-width="2.5"/>
+                            <path d="M85 74 Q88 72 92 74" fill="none" stroke-width="2.5"/>
+                            <circle cx="70" cy="80" r="2" fill="#0f172a" stroke="none"/>
+                            <circle cx="88" cy="80" r="2" fill="#0f172a" stroke="none"/>
+                            <path d="M79 81 V88 H81" fill="none" stroke-width="2.3"/>
+                            <path d="M73 94 Q79 99 85 94" fill="none" stroke-width="2.5"/>
+                            <path d="M55 58 C52 50 62 39 79 39 C96 39 106 50 103 58 L99 67 H59 Z" fill="#467297"/>
+                            <path d="M59 66 Q79 60 99 66 L97 72 Q79 67 61 72 Z" fill="#2d4459"/>
+                            <path d="M57 161 C59 147 68 141 79 141 C90 141 99 147 101 161" fill="none" stroke="#93c5fd" stroke-width="5.5"/>
+                            <rect x="52" y="148" width="16" height="13" rx="5" fill="#ffffff"/>
+                            <rect x="90" y="148" width="16" height="13" rx="5" fill="#ffffff"/>
+                        </g>
+                        <line x1="36" y1="162" x2="230" y2="162" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+                        <text x="140" y="210" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="44" letter-spacing="1.5" fill="#ffffff">CHEFE</text>
+                        <text x="140" y="234" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="15.5" letter-spacing="1.4" fill="#fbbf24">DOS TRANSPORTES</text>
+                    </svg>
+                    <p class="text-slate-400 text-xs mt-1">GRE Sertão Central • Coordenação de Transporte Escolar</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Principal -->
+        <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 flex flex-col justify-between">
+            <div>
+                <!-- VISÃO 1: TELA INICIAL EM GRADE DE 3 COLUNAS -->
+                <div id="visao-inicio" class="w-full">
+                    <!-- Barra Discreta de Lembretes acima dos Municípios -->
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Municípios e Modalidades
+                        </span>
+                        <button onclick="abrirModalLembretes()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-slate-300 text-slate-700 text-[11px] font-bold transition cursor-pointer">
+                            <span>📌 Inserir Lembretes</span>
+                            <span id="mini-contagem-lembretes" class="text-amber-700 font-extrabold"></span>
+                        </button>
+                    </div>
+
+                    <!-- Grade de 3 em 3 -->
+                    <div id="grade-municipios" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <!-- VISÃO 2: DETALHES DO MUNICÍPIO (SECRETARIAS & PREFEITURAS) -->
+                <div id="visao-municipio" class="hidden space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-xs border border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <button onclick="voltarInicio()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">
+                                ← Voltar
+                            </button>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Município Jurisdicionado</span>
+                                <h3 id="titulo-municipio" class="text-xl font-extrabold text-slate-900"></h3>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                            Salvamento Automático Ativo
+                        </span>
+                    </div>
+
+                    <div id="conteudo-municipio" class="space-y-6"></div>
+                </div>
+
+                <!-- VISÃO 3: MÓDULO EJA CAMPO -->
+                <div id="visao-eja" class="hidden space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-xs border border-slate-200">
+                        <div class="flex items-center gap-3">
+                            <button onclick="voltarInicio()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition cursor-pointer">
+                                ← Voltar
+                            </button>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Modalidade Rural • Transporte Escolar</span>
+                                <h3 class="text-xl font-extrabold text-slate-900">EJA Campo — Cadastro de Motoristas e Rotas</h3>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="alternarAbaExcluidosEja()" id="btn-ver-excluidos" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition cursor-pointer">
+                                🗂️ Motoristas Excluídos (<span id="contador-excluidos">0</span>)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Seletor de Municípios do EJA Campo -->
+                    <div id="eja-abas-municipios" class="flex flex-wrap gap-2"></div>
+
+                    <!-- Conteúdo do Município EJA ou Excluídos -->
+                    <div id="eja-conteudo-principal"></div>
+                </div>
+            </div>
+
+            <!-- Rodapé Institucional -->
+            <footer class="mt-10 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+                <span>GRE Sertão Central • Coordenação de Transporte Escolar</span>
+                <div class="flex flex-col sm:items-end gap-0.5 text-center sm:text-right">
+                    <span>Os dados e documentos são salvos automaticamente no navegador.</span>
+                    <span class="text-[10px] text-slate-400/80 tracking-wide">desenvolvido por Ronaldo Paz</span>
+                </div>
+            </footer>
+        </main>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE VISUALIZAÇÃO / IMPRESSÃO DO ANEXO 2              -->
+    <!-- ========================================================= -->
+    <div id="modal-anexo2" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs overflow-y-auto p-4">
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-4">
+            <div class="no-print bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-sm font-bold">Pré-visualização Oficial • Anexo 2 (Transporte Escolar do Campo)</div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+                        🖨️ Imprimir / Salvar PDF
+                    </button>
+                    <button onclick="fecharModalAnexo2()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer">
+                        Fechar ✕
+                    </button>
+                </div>
+            </div>
+            <div id="area-impressao-anexo2" class="p-6 sm:p-10 text-slate-900 text-xs leading-relaxed">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- NOTIFICAÇÃO FLUTUANTE (TOAST)                             -->
+    <!-- ========================================================= -->
+    <div id="toast-notificacao" class="hidden fixed top-5 right-5 z-50 max-w-md bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl border-2 border-amber-400 text-sm font-bold"></div>
+
+    <script>
+        // ==========================================
+        // 1. CONTROLE DE ACESSO E AUTENTICAÇÃO
+        // ==========================================
+        const USUARIOS_PERMITIDOS = ['juliana', 'vania', 'ronaldo'];
+        const SENHA_PADRAO = 'TransporteGRE';
+
+        function realizarLogin(e) {
+            e.preventDefault();
+            const usuario = (document.getElementById('login-usuario').value || '').trim().toLowerCase();
+            const senha = document.getElementById('login-senha').value || '';
+            const erroEl = document.getElementById('login-erro');
+
+            if (USUARIOS_PERMITIDOS.includes(usuario) && senha === SENHA_PADRAO) {
+                erroEl.classList.add('hidden');
+                sessionStorage.setItem('gre_usuario_ativo', usuario);
+                iniciarPainel(usuario);
+            } else {
+                erroEl.classList.remove('hidden');
+            }
+        }
+
+        function sairDoSistema() {
+            sessionStorage.removeItem('gre_usuario_ativo');
+            document.getElementById('painel-principal').classList.add('hidden');
+            document.getElementById('tela-login').classList.remove('hidden');
+            document.getElementById('login-senha').value = '';
+        }
+
+        function iniciarPainel(usuario) {
+            document.getElementById('tela-login').classList.add('hidden');
+            document.getElementById('painel-principal').classList.remove('hidden');
+            document.getElementById('usuario-logado-nome').textContent = usuario;
+            renderizarGradeInicio();
+            atualizarBadgesLembretes();
+            verificarBannerUltimoDiaUtil();
+        }
+
+        // ==========================================
+        // 1.1 TEMA DIA / NOITE
+        // ==========================================
+        function aplicarPerfilTema(modo) {
+            const isNoite = modo === 'noite';
+            document.body.classList.toggle('dark-mode', isNoite);
+            const icone = document.getElementById('icone-perfil-tema');
+            const texto = document.getElementById('texto-perfil-tema');
+            if (icone) icone.textContent = isNoite ? '☀️' : '🌙';
+            if (texto) texto.textContent = isNoite ? 'Perfil Dia' : 'Perfil Noite';
+        }
+
+        function alternarPerfilTema() {
+            const atual = localStorage.getItem('gre_perfil_tema') === 'noite' ? 'dia' : 'noite';
+            localStorage.setItem('gre_perfil_tema', atual);
+            aplicarPerfilTema(atual);
+        }
+
+        // ==========================================
+        // 2. DADOS INICIAIS DOS MUNICÍPIOS & EJA CAMPO
+        // ==========================================
+        const DADOS_GESTAO_MUNICIPIOS = {
+            cedro: {
+                nome: 'Cedro',
+                prefeito: 'MARIA RIVA BEZERRA',
+                secretario: 'MARIA LINDIANA ALEXANDRE OLIVEIRA',
+                transporte: 'VIVIANE GALVÃO DA SILVA SANTOS'
+            },
+            mirandiba: {
+                nome: 'Mirandiba',
+                prefeito: 'EVALDO BEZERRA DE CARVALHO',
+                secretario: 'ALINE CARDOSO RODRIGUES BEZERRA',
+                transporte: 'LUIZ AFONSO BEZERRA ALÍPIO'
+            },
+            parnamirim: {
+                nome: 'Parnamirim',
+                prefeito: 'LUCÉLIO MÚCIO MOURA ANGELIM',
+                secretario: 'DENILVA PEIXOTO DE ALENCAR ANGELIM',
+                transporte: 'MANUEL MENDES OLIVEIRA NETO'
+            },
+            salgueiro: {
+                nome: 'Salgueiro',
+                prefeito: 'FABIO LISANDRO DE LIMA BARROS',
+                secretario: 'MAYSA SOUSA DE LAVOR',
+                transporte: 'ROBERTO TADEU PEREIRA DA CRUZ'
+            },
+            belmonte: {
+                nome: 'São José do Belmonte',
+                prefeito: 'VINICIUS MARQUES ALVES',
+                secretario: 'KELSON MARCIONILO DE MEDEIROS BARROS',
+                transporte: 'EDSON EDMUNDO SILVA'
+            },
+            serrita: {
+                nome: 'Serrita',
+                prefeito: 'SEBASTIÃO BENEDITO DOS SANTOS',
+                secretario: 'MARIA DO SOCORRO DE SÁ SAMPAIO',
+                transporte: 'JOSÉ ARTHUR FERREIRA'
+            },
+            terranova: {
+                nome: 'Terra Nova',
+                prefeito: 'ESDRAS ENILDO PIRES DE CARVALHO COELHO MORORÓ',
+                secretario: 'MARIA ROSEMARY DE SÁ LEITE SAMPAIO',
+                transporte: 'LUCAS VINICIUS GOMES LEITE'
+            },
+            verdejante: {
+                nome: 'Verdejante',
+                prefeito: 'FRANCISCO DE ASSIS TAVARES FILHO',
+                secretario: 'GLEYCIÊDA TAVARES NUNES RODRIGUES',
+                transporte: 'RICARDO DE SÁ E SILVA'
+            }
+        };
+
+        const MOTORISTAS_INICIAIS_EJA = {
+            salgueiro: [
+                'TANCREDO GONÇALVES PEREIRA',
+                'INÁCIO NUNES DO NASCIMENTO',
+                'FABIANO JOSÉ DA SILVA SOUZA',
+                'LUIZ SOBRINHO LEITE',
+                'JOSÉ DE BARROS JUNIO',
+                'VALMIR JOÃO DA SILVA',
+                'ANTONIO CARLOS DE GOMES BARROS',
+                'ARNALDO CARVALHO DE BARROS',
+                'ALTEMAR BASTOS DO NASCIMENTO'
+            ],
+            belmonte: [
+                'GENEILDO FRANCISCO GONDIM',
+                'FRANCISCO DE ASSIS DOS SANTOS',
+                'JOSIVAN IRINEU DE SOUZA',
+                'RONILDO FERREIRA BEZERRA',
+                'EVELTON DE CASTRO SILVA',
+                'DIONE CLEIDE DOS ANJOS',
+                'MACIEL JOSÉ LOPES DE SÁ',
+                'CASSIO JOSÉ ANDRADE SANTOS'
+            ],
+            verdejante: [
+                'FREDSON ALEXANDRE BEZERRA'
+            ],
+            parnamirim: [
+                'JOSÉ ORLANDO GOMES DE CARVALHO',
+                'BRUNO FRANÇA DE ALMEIDA',
+                'PEDRO ANTÔNIO DOS SANTOS',
+                'OSVALDO REGINALDO SINDOU',
+                'ROMILDO AGRA DA SILVA',
+                'HELDER RANIERE MUNIZ CLEMENTINO'
+            ],
+            serrita: [
+                'ANTONIO JOSIEUDO DE SOUZA',
+                'JOSÉ BEZERRA DA SILVA'
+            ]
+        };
+
+        const MUNICIPIOS_EJA_LISTA = [
+            { id: 'salgueiro', nome: 'Salgueiro' },
+            { id: 'belmonte', nome: 'São José do Belmonte' },
+            { id: 'verdejante', nome: 'Verdejante' },
+            { id: 'parnamirim', nome: 'Parnamirim' },
+            { id: 'serrita', nome: 'Serrita' }
+        ];
+
+        const CATEGORIAS_DOCS_EJA = [
+            { key: 'docPessoal', label: 'Documentos Pessoais (CNH / RG / CPF / MEI)' },
+            { key: 'comprovanteResidencia', label: 'Comprovante de Residência' },
+            { key: 'crlv', label: 'CRLV do Veículo' },
+            { key: 'cursoCondutor', label: 'Curso de Condutor Escolar' },
+            { key: 'alvara', label: 'Alvará de Transporte Escolar' },
+            { key: 'anexo1', label: 'Anexo I' },
+            { key: 'anexo2', label: 'Anexo II (Cadastro)' },
+            { key: 'declaracaoFiscalizacao', label: 'Declaração de Fiscalização de Rota' },
+            { key: 'anexo8', label: 'Anexo VIII' },
+            { key: 'fotoVeiculo', label: 'Foto do Veículo' }
+        ];
+
+        function criarMotoristaEjaPadrao(nome = '', cidade = '') {
+            return {
+                id: 'mot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                nomeCompleto: nome,
+                mei: '',
+                cnh: '',
+                categoria: '',
+                rg: '',
+                orgaoExpedidor: '',
+                cpf: '',
+                telefone: '',
+                endereco: '',
+                cidadeUf: cidade ? `${cidade} - PE` : '',
+                tipoVeiculo: '',
+                marca: '',
+                modelo: '',
+                anoFabricacao: '',
+                placa: '',
+                crlv: '',
+                dataExpedicaoCrlv: '',
+                capacidadeMaxima: '',
+                proprietarioVeiculo: nome,
+                escolaCertificadora: '',
+                anexoEscola: '',
+                codigoInep: '',
+                cidadeEscola: cidade,
+                turma: '',
+                eixo: '',
+                demandaMovimentoSocial: 'NÃO',
+                qualMovimentoSocial: '',
+                numEstudantes: '',
+                distanciaKm: '',
+                origem: '',
+                destino: '',
+                horarioInicio: '',
+                horarioTermino: '',
+                localidades: '',
+                tiposEstrada: {
+                    asfalto: false,
+                    terraplanagem: false,
+                    barro: false,
+                    vicinais: false,
+                    outros: false
+                },
+                qtdViagensDia: '1',
+                valorKm: '',
+                valorDiario: '',
+                diasLetivos: '67',
+                valorTotalEstimado: '',
+                observacoes: '',
+                banco: '',
+                contaCorrente: '',
+                pix: '',
+                esocialNome: nome,
+                esocialEstadoCivil: '',
+                esocialRacaCor: '',
+                esocialInstrucao: '',
+                esocialEndereco: '',
+                esocialPis: '',
+                documentos: {}
+            };
+        }
+
+        function carregarBancoDados() {
+            let dados = null;
+            try {
+                dados = JSON.parse(localStorage.getItem('gre_sertao_central_v3'));
+            } catch (e) {}
+
+            if (!dados) {
+                dados = { municipios: {}, eja: {}, ejaExcluidos: [] };
+            }
+            if (!dados.municipios) dados.municipios = {};
+            if (!dados.eja) dados.eja = {};
+            if (!dados.ejaExcluidos) dados.ejaExcluidos = [];
+
+            Object.keys(DADOS_GESTAO_MUNICIPIOS).forEach(key => {
+                const base = DADOS_GESTAO_MUNICIPIOS[key];
+                if (!dados.municipios[key]) {
+                    dados.municipios[key] = {
+                        nome: base.nome,
+                        prefeito: base.prefeito,
+                        prefeitoContato: '',
+                        prefeitoEmail: '',
+                        prefeituraEndereco: '',
+                        prefeituraContato: '',
+                        prefeituraEmail: '',
+                        secretario: base.secretario,
+                        secretarioContato: '',
+                        secretarioEmail: '',
+                        secretariaEndereco: '',
+                        secretariaContato: '',
+                        secretariaEmail: '',
+                        transporte: base.transporte,
+                        transporteContato: '',
+                        transporteEmail: '',
+                        transporteEndereco: '',
+                        documentos: {},
+                        demandas: []
+                    };
+                } else {
+                    if (!dados.municipios[key].prefeito) dados.municipios[key].prefeito = base.prefeito;
+                    if (!dados.municipios[key].secretario) dados.municipios[key].secretario = base.secretario;
+                    if (!dados.municipios[key].transporte) dados.municipios[key].transporte = base.transporte;
+                    if (!dados.municipios[key].documentos) dados.municipios[key].documentos = {};
+                    if (!dados.municipios[key].demandas) dados.municipios[key].demandas = [];
+                }
+            });
+
+            MUNICIPIOS_EJA_LISTA.forEach(m => {
+                if (!Array.isArray(dados.eja[m.id]) || dados.eja[m.id].length === 0) {
+                    const listaNomes = MOTORISTAS_INICIAIS_EJA[m.id] || [];
+                    dados.eja[m.id] = listaNomes.map(n => criarMotoristaEjaPadrao(n, m.nome));
+                }
+            });
+
+            return dados;
+        }
+
+        let db = carregarBancoDados();
+        let municipioAbertoAtual = null;
+        let ejaMunicipioAtual = 'salgueiro';
+        let ejaMotoristaIndex = 0;
+        let ejaMostrandoExcluidos = false;
+
+        function salvarBancoDados() {
+            try {
+                localStorage.setItem('gre_sertao_central_v3', JSON.stringify(db));
+            } catch (e) {
+                mostrarToast('Aviso: Limite de armazenamento local próximo. Evite anexar arquivos muito pesados.');
+            }
+        }
+
+        function mostrarToast(msg, duracao = 4500) {
+            const el = document.getElementById('toast-notificacao');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), duracao);
+        }
+
+        // ==========================================
+        // 3. NAVEGAÇÃO TELA INICIAL EM GRADE (3 EM 3)
+        // ==========================================
+        function renderizarGradeInicio() {
+            const grade = document.getElementById('grade-municipios');
+            const cardsMunicipios = Object.keys(DADOS_GESTAO_MUNICIPIOS).map(key => {
+                const m = db.municipios[key];
+                return `
+                    <button onclick="abrirMunicipio('${key}')" class="group w-full text-left bg-white hover:bg-blue-950 rounded-2xl p-4 shadow-xs hover:shadow-lg border border-slate-200 hover:border-blue-950 transition-all cursor-pointer flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="w-10 h-10 rounded-xl bg-blue-950 group-hover:bg-amber-400 text-amber-400 group-hover:text-blue-950 flex items-center justify-center font-black text-sm shrink-0 transition-colors">
+                                ${m.nome.substring(0, 2).toUpperCase()}
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 group-hover:bg-white/10 text-[11px] font-bold text-slate-600 group-hover:text-amber-300 shrink-0 transition-colors">
+                                Acessar →
+                            </span>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-base font-extrabold text-slate-900 group-hover:text-white truncate">${m.nome}</h4>
+                            <p class="text-xs text-slate-500 group-hover:text-blue-200 truncate mt-0.5">
+                                Sec.: ${m.secretario || 'Não informado'}
+                            </p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const totalMotoristasEja = Object.values(db.eja).reduce((acc, arr) => acc + (arr ? arr.length : 0), 0);
+
+            const cardEja = `
+                <button onclick="abrirEjaCampo()" class="group w-full text-left bg-linear-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-2xl p-4 shadow-md border border-amber-500/50 transition-all cursor-pointer flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-10 h-10 rounded-xl bg-blue-950 text-amber-400 flex items-center justify-center text-lg font-black shrink-0">
+                            🚌
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-950 text-amber-400 text-[11px] font-extrabold shrink-0">
+                            Abrir →
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-950/75 block">Programa Rural</span>
+                        <h4 class="text-base font-black text-blue-950">EJA CAMPO</h4>
+                        <p class="text-xs font-semibold text-blue-950/85 mt-0.5">5 Municípios • ${totalMotoristasEja} Motoristas</p>
+                    </div>
+                </button>
+            `;
+
+            const cardTranscolar = `
+                <a href="https://pe.transcolar.org/Usuarios/Login?ReturnUrl=%2FGeoTER%2FEstado%3Fregional%3D12" target="_blank" rel="noopener noreferrer" class="group w-full text-left bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl p-4 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg font-black shrink-0">
+                            🗺️
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-extrabold text-emerald-100">
+                            Portal ↗
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 block">Sistema Externo</span>
+                        <h4 class="text-base font-extrabold">Transcolar PE</h4>
+                        <p class="text-xs text-emerald-100/90 mt-0.5">Georreferenciamento • Regional 12</p>
+                    </div>
+                </a>
+            `;
+
+            const cardSiepe = `
+                <a href="https://www.siepe.educacao.pe.gov.br/" target="_blank" rel="noopener noreferrer" class="group w-full text-left bg-blue-900 hover:bg-blue-800 text-white rounded-2xl p-4 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg font-black shrink-0">
+                            🎓
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-extrabold text-blue-100">
+                            Portal ↗
+                        </span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">Sistema Externo</span>
+                        <h4 class="text-base font-extrabold">SIEPE</h4>
+                        <p class="text-xs text-blue-100/90 mt-0.5">Sistema de Informações da Educação</p>
+                    </div>
+                </a>
+            `;
+
+            grade.innerHTML = cardsMunicipios + cardEja + cardTranscolar + cardSiepe;
+        }
+
+        function voltarInicio() {
+            document.getElementById('visao-municipio').classList.add('hidden');
+            document.getElementById('visao-eja').classList.add('hidden');
+            document.getElementById('visao-inicio').classList.remove('hidden');
+            renderizarGradeInicio();
+        }
+
+        // ==========================================
+        // 4. VISÃO DO MUNICÍPIO (LAYOUT INSTITUCIONAL COM ABAS)
+        // ==========================================
+        let abaMunicipioAtiva = 'gestao';
+
+        function abrirMunicipio(key, aba = 'gestao') {
+            municipioAbertoAtual = key;
+            abaMunicipioAtiva = aba;
+            const m = db.municipios[key];
+            if (!m.demandas) m.demandas = [];
+            if (!m.documentos) m.documentos = {};
+
+            document.getElementById('titulo-municipio').textContent = m.nome;
+            document.getElementById('visao-inicio').classList.add('hidden');
+            document.getElementById('visao-eja').classList.add('hidden');
+            document.getElementById('visao-municipio').classList.remove('hidden');
+
+            const abasHtml = `
+                <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-xs border border-slate-200">
+                    <button onclick="abrirMunicipio('${key}', 'gestao')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${abaMunicipioAtiva === 'gestao' ? 'bg-blue-950 text-amber-400 shadow-xs' : 'text-slate-600 hover:bg-slate-100'}">
+                        🏛️ Prefeitura & Secretaria
+                    </button>
+                    <button onclick="abrirMunicipio('${key}', 'documentacao')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${abaMunicipioAtiva === 'documentacao' ? 'bg-blue-950 text-amber-400 shadow-xs' : 'text-slate-600 hover:bg-slate-100'}">
+                        📂 Prestação de Contas / Documentos
+                    </button>
+                    <button onclick="abrirMunicipio('${key}', 'demandas')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${abaMunicipioAtiva === 'demandas' ? 'bg-blue-950 text-amber-400 shadow-xs' : 'text-slate-600 hover:bg-slate-100'}">
+                        📋 Demandas e Pendências (${m.demandas.length})
+                    </button>
+                </div>
+            `;
+
+            let corpoHtml = '';
+
+            if (abaMunicipioAtiva === 'gestao') {
+                corpoHtml = `
+                    <!-- Bloco Prefeitura -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-blue-950">
+                        <h4 class="text-sm font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            1. Dados da Prefeitura Municipal
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Nome do(a) Prefeito(a)</label>
+                                <input type="text" value="${escapeHtml(m.prefeito)}" oninput="atualizarCampoMunicipio('${key}', 'prefeito', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Contato do(a) Prefeito(a)</label>
+                                <input type="text" value="${escapeHtml(m.prefeitoContato)}" placeholder="(87) 9...." oninput="atualizarCampoMunicipio('${key}', 'prefeitoContato', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">E-mail do(a) Prefeito(a)</label>
+                                <input type="email" value="${escapeHtml(m.prefeitoEmail)}" placeholder="prefeito@..." oninput="atualizarCampoMunicipio('${key}', 'prefeitoEmail', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div class="md:col-span-2 lg:col-span-1">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Endereço da Prefeitura - CEP</label>
+                                <input type="text" value="${escapeHtml(m.prefeituraEndereco)}" placeholder="Rua..., Nº, Bairro - CEP" oninput="atualizarCampoMunicipio('${key}', 'prefeituraEndereco', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Contato da Prefeitura</label>
+                                <input type="text" value="${escapeHtml(m.prefeituraContato)}" placeholder="(87) 3..." oninput="atualizarCampoMunicipio('${key}', 'prefeituraContato', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">E-mail da Prefeitura</label>
+                                <input type="email" value="${escapeHtml(m.prefeituraEmail)}" placeholder="gabinete@..." oninput="atualizarCampoMunicipio('${key}', 'prefeituraEmail', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloco Secretaria de Educação -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-amber-400">
+                        <h4 class="text-sm font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-950"></span>
+                            2. Dados da Secretaria Municipal de Educação
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Nome do(a) Secretário(a) de Educação</label>
+                                <input type="text" value="${escapeHtml(m.secretario)}" oninput="atualizarCampoMunicipio('${key}', 'secretario', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Contato do(a) Secretário(a)</label>
+                                <input type="text" value="${escapeHtml(m.secretarioContato)}" placeholder="(87) 9...." oninput="atualizarCampoMunicipio('${key}', 'secretarioContato', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">E-mail do(a) Secretário(a)</label>
+                                <input type="email" value="${escapeHtml(m.secretarioEmail)}" placeholder="secretario@..." oninput="atualizarCampoMunicipio('${key}', 'secretarioEmail', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Endereço da Secretaria de Educação - CEP</label>
+                                <input type="text" value="${escapeHtml(m.secretariaEndereco)}" placeholder="Endereço completo e CEP" oninput="atualizarCampoMunicipio('${key}', 'secretariaEndereco', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Contato da Secretaria de Educação</label>
+                                <input type="text" value="${escapeHtml(m.secretariaContato)}" placeholder="(87) 3..." oninput="atualizarCampoMunicipio('${key}', 'secretariaContato', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">E-mail da Secretaria de Educação</label>
+                                <input type="email" value="${escapeHtml(m.secretariaEmail)}" placeholder="educacao@..." oninput="atualizarCampoMunicipio('${key}', 'secretariaEmail', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloco Coordenador de Transporte -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-emerald-600">
+                        <h4 class="text-sm font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                            3. Coordenação / Responsável pelo Transporte Escolar
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Nome do(a) Coordenador(a) / Responsável</label>
+                                <input type="text" value="${escapeHtml(m.transporte)}" oninput="atualizarCampoMunicipio('${key}', 'transporte', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Contato / WhatsApp</label>
+                                <input type="text" value="${escapeHtml(m.transporteContato)}" placeholder="(87) 9...." oninput="atualizarCampoMunicipio('${key}', 'transporteContato', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">E-mail do(a) Coordenador(a)</label>
+                                <input type="email" value="${escapeHtml(m.transporteEmail)}" placeholder="transporte@..." oninput="atualizarCampoMunicipio('${key}', 'transporteEmail', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Endereço / Setor - CEP</label>
+                                <input type="text" value="${escapeHtml(m.transporteEndereco)}" placeholder="Garagem / Setor de Transporte - CEP" oninput="atualizarCampoMunicipio('${key}', 'transporteEndereco', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-900 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (abaMunicipioAtiva === 'documentacao') {
+                const itensDocs = [
+                    { k: 'termoAdesao', l: 'Termo de Adesão PETE / Convênio' },
+                    { k: 'planoTrabalho', l: 'Plano de Trabalho / Rotas Municipais' },
+                    { k: 'relatorioVistoria', l: 'Relatório de Vistoria da Frota' },
+                    { k: 'prestacaoContas', l: 'Prestação de Contas / Parecer' }
+                ];
+                corpoHtml = `
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200">
+                        <h4 class="text-sm font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                            Documentação Institucional do Município (PETE / Convênio)
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${itensDocs.map(docItem => {
+                                const arq = m.documentos[docItem.k];
+                                return `
+                                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+                                        <div>
+                                            <div class="text-xs font-extrabold text-slate-800">${docItem.l}</div>
+                                            ${arq ? `<div class="mt-2 p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold truncate">📎 ${escapeHtml(arq.name)}</div>` : `<div class="mt-1 text-xs text-slate-400">Nenhum arquivo anexado</div>`}
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <label class="flex-1 text-center px-3 py-2 rounded-lg bg-blue-950 hover:bg-blue-800 text-white text-xs font-bold cursor-pointer">
+                                                ${arq ? 'Substituir Arquivo' : '+ Anexar Documento'}
+                                                <input type="file" class="hidden" onchange="anexarDocMunicipio('${key}', '${docItem.k}', this)">
+                                            </label>
+                                            ${arq ? `<a href="${arq.dataUrl}" download="${escapeHtml(arq.name)}" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold">Baixar</a>` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                corpoHtml = `
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200">
+                        <h4 class="text-sm font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                            Controle de Demandas e Pendências — ${m.nome}
+                        </h4>
+                        <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                            <input id="nova-demanda-mun" type="text" placeholder="Descreva a demanda, ofício ou pendência do município..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            <button onclick="adicionarDemandaMunicipio('${key}')" class="px-5 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-800 text-amber-400 text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+                                + Adicionar
+                            </button>
+                        </div>
+                        <div class="space-y-2">
+                            ${m.demandas.length === 0 ? `<p class="text-xs text-slate-400 italic py-4 text-center">Nenhuma demanda registrada para ${m.nome}.</p>` : m.demandas.map((d, i) => `
+                                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${d.concluida ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+                                    <label class="flex items-center gap-3 cursor-pointer flex-1">
+                                        <input type="checkbox" ${d.concluida ? 'checked' : ''} onchange="alternarDemandaMunicipio('${key}', ${i})" class="w-4 h-4 accent-blue-950">
+                                        <span class="text-sm font-semibold ${d.concluida ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(d.texto)}</span>
+                                    </label>
+                                    <button onclick="removerDemandaMunicipio('${key}', ${i})" class="text-xs text-red-600 hover:bg-red-100 px-2.5 py-1 rounded-lg font-bold cursor-pointer">Excluir</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('conteudo-municipio').innerHTML = abasHtml + corpoHtml;
+        }
+
+        function atualizarCampoMunicipio(key, campo, valor) {
+            db.municipios[key][campo] = valor;
+            salvarBancoDados();
+        }
+
+        function anexarDocMunicipio(key, docKey, inputEl) {
+            const file = inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                if (!db.municipios[key].documentos) db.municipios[key].documentos = {};
+                db.municipios[key].documentos[docKey] = { name: file.name, dataUrl: ev.target.result };
+                salvarBancoDados();
+                abrirMunicipio(key, 'documentacao');
+                mostrarToast('Documento salvo com sucesso!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function adicionarDemandaMunicipio(key) {
+            const inp = document.getElementById('nova-demanda-mun');
+            if (!inp || !inp.value.trim()) return;
+            db.municipios[key].demandas.unshift({ texto: inp.value.trim(), concluida: false });
+            salvarBancoDados();
+            abrirMunicipio(key, 'demandas');
+        }
+
+        function alternarDemandaMunicipio(key, idx) {
+            db.municipios[key].demandas[idx].concluida = !db.municipios[key].demandas[idx].concluida;
+            salvarBancoDados();
+            abrirMunicipio(key, 'demandas');
+        }
+
+        function removerDemandaMunicipio(key, idx) {
+            db.municipios[key].demandas.splice(idx, 1);
+            salvarBancoDados();
+            abrirMunicipio(key, 'demandas');
+        }
+
+        // ==========================================
+        // 5. MÓDULO EJA CAMPO
+        // ==========================================
+        function abrirEjaCampo() {
+            ejaMostrandoExcluidos = false;
+            document.getElementById('visao-inicio').classList.add('hidden');
+            document.getElementById('visao-municipio').classList.add('hidden');
+            document.getElementById('visao-eja').classList.remove('hidden');
+            renderizarEjaCampo();
+        }
+
+        function selecionarMunicipioEja(munId) {
+            ejaMunicipioAtual = munId;
+            ejaMotoristaIndex = 0;
+            ejaMostrandoExcluidos = false;
+            renderizarEjaCampo();
+        }
+
+        function selecionarMotoristaEja(idx) {
+            ejaMotoristaIndex = idx;
+            renderizarEjaCampo();
+        }
+
+        function adicionarMotoristaEja() {
+            const munObj = MUNICIPIOS_EJA_LISTA.find(m => m.id === ejaMunicipioAtual);
+            const lista = db.eja[ejaMunicipioAtual];
+            lista.push(criarMotoristaEjaPadrao(`Motorista ${lista.length + 1}`, munObj ? munObj.nome : ''));
+            ejaMotoristaIndex = lista.length - 1;
+            salvarBancoDados();
+            renderizarEjaCampo();
+            mostrarToast('Novo motorista adicionado!');
+        }
+
+        function alternarAbaExcluidosEja() {
+            ejaMostrandoExcluidos = !ejaMostrandoExcluidos;
+            renderizarEjaCampo();
+        }
+
+        function renderizarEjaCampo() {
+            document.getElementById('contador-excluidos').textContent = db.ejaExcluidos.length;
+
+            const abasMunEl = document.getElementById('eja-abas-municipios');
+            abasMunEl.innerHTML = MUNICIPIOS_EJA_LISTA.map(m => {
+                const ativo = !ejaMostrandoExcluidos && ejaMunicipioAtual === m.id;
+                const qtd = (db.eja[m.id] || []).length;
+                return `
+                    <button onclick="selecionarMunicipioEja('${m.id}')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${ativo ? 'bg-blue-950 text-amber-400 shadow-md' : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'}">
+                        ${m.nome} (${qtd})
+                    </button>
+                `;
+            }).join('');
+
+            const container = document.getElementById('eja-conteudo-principal');
+
+            if (ejaMostrandoExcluidos) {
+                renderizarExcluidosEja(container);
+                return;
+            }
+
+            const listaMotoristas = db.eja[ejaMunicipioAtual] || [];
+            if (ejaMotoristaIndex >= listaMotoristas.length) ejaMotoristaIndex = 0;
+            const mot = listaMotoristas[ejaMotoristaIndex];
+
+            const abasMotoristasHtml = listaMotoristas.map((item, idx) => {
+                const ativo = idx === ejaMotoristaIndex;
+                const nomeCurto = (item.nomeCompleto || `Motorista ${idx + 1}`).split(' ').slice(0, 2).join(' ');
+                return `
+                    <button onclick="selecionarMotoristaEja(${idx})" id="aba-mot-${idx}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${ativo ? 'bg-amber-400 text-slate-950 shadow-xs font-extrabold' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                        ${idx + 1}. ${escapeHtml(nomeCurto)}
+                    </button>
+                `;
+            }).join('');
+
+            if (!mot) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                        <p class="text-sm text-slate-500 mb-4">Nenhum motorista ativo neste município.</p>
+                        <button onclick="adicionarMotoristaEja()" class="px-5 py-2.5 rounded-xl bg-blue-950 text-white text-xs font-extrabold cursor-pointer">+ Adicionar Motorista</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const docsHtml = CATEGORIAS_DOCS_EJA.map(cat => {
+                const arq = mot.documentos ? mot.documentos[cat.key] : null;
+                const isImg = arq && arq.type && arq.type.startsWith('image/');
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-800">${cat.label}</div>
+                            ${arq ? `
+                                <div class="mt-2 p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-semibold truncate">
+                                    📎 ${escapeHtml(arq.name)}
+                                </div>
+                                ${isImg ? `<img src="${arq.dataUrl}" class="mt-2 w-full h-28 object-cover rounded-lg border border-slate-200">` : ''}
+                            ` : `<div class="mt-1 text-[11px] text-slate-400">Nenhum arquivo anexado</div>`}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="flex-1 text-center px-3 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold cursor-pointer transition">
+                                ${arq ? 'Substituir' : '+ Anexar'}
+                                <input type="file" accept=".pdf,image/*" class="hidden" onchange="anexarDocumentoEja('${cat.key}', this)">
+                            </label>
+                            ${arq ? `
+                                <a href="${arq.dataUrl}" download="${escapeHtml(arq.name)}" class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">Baixar</a>
+                                <button onclick="removerDocumentoEja('${cat.key}')" class="px-2.5 py-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold cursor-pointer">✕</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <!-- Barra de Abas dos Motoristas + Botão + -->
+                <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex flex-wrap items-center gap-2">
+                    ${abasMotoristasHtml}
+                    <button onclick="adicionarMotoristaEja()" class="px-3.5 py-2 rounded-xl bg-blue-950 hover:bg-blue-800 text-white text-xs font-extrabold transition cursor-pointer" title="Adicionar novo motorista">
+                        + Motorista
+                    </button>
+                </div>
+
+                <!-- Ações Rápidas do Motorista -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-blue-950 text-white p-4 rounded-2xl shadow-md">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Ficha Individual do Condutor</span>
+                        <h4 id="titulo-ficha-motorista" class="text-base sm:text-lg font-extrabold">${escapeHtml(mot.nomeCompleto || 'Motorista sem nome')}</h4>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="gerarCadastroAnexo2()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-xs cursor-pointer">
+                            📄 Gerar Cadastro (Anexo 2)
+                        </button>
+                        <button onclick="gerarPdfUnicoMotorista()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-xs cursor-pointer">
+                            📑 Gerar PDF Único (Documentos)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. DADOS PESSOAIS -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-blue-950">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                        1. Dados Pessoais do Motorista
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nome Completo do Motorista (Editável)</label>
+                            <input type="text" value="${escapeHtml(mot.nomeCompleto)}" oninput="atualizarCampoEja('nomeCompleto', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">MEI nº</label>
+                            <input type="text" value="${escapeHtml(mot.mei)}" oninput="atualizarCampoEja('mei', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">CNH nº</label>
+                            <input type="text" value="${escapeHtml(mot.cnh)}" oninput="atualizarCampoEja('cnh', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Categoria CNH</label>
+                            <input type="text" value="${escapeHtml(mot.categoria)}" placeholder="Ex: D" oninput="atualizarCampoEja('categoria', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">CPF nº</label>
+                            <input type="text" value="${escapeHtml(mot.cpf)}" oninput="atualizarCampoEja('cpf', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">RG nº</label>
+                            <input type="text" value="${escapeHtml(mot.rg)}" oninput="atualizarCampoEja('rg', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Órgão Expedidor</label>
+                            <input type="text" value="${escapeHtml(mot.orgaoExpedidor)}" placeholder="Ex: SDS/PE" oninput="atualizarCampoEja('orgaoExpedidor', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Telefone(s)</label>
+                            <input type="text" value="${escapeHtml(mot.telefone)}" oninput="atualizarCampoEja('telefone', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Endereço Completo</label>
+                            <input type="text" value="${escapeHtml(mot.endereco)}" oninput="atualizarCampoEja('endereco', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Cidade / UF</label>
+                            <input type="text" value="${escapeHtml(mot.cidadeUf)}" oninput="atualizarCampoEja('cidadeUf', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. DADOS DO VEÍCULO -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-amber-400">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                        2. Dados do Veículo
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Tipo do Veículo</label>
+                            <input type="text" value="${escapeHtml(mot.tipoVeiculo)}" placeholder="Ex: Van / Micro-ônibus / Kombi" oninput="atualizarCampoEja('tipoVeiculo', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Marca</label>
+                            <input type="text" value="${escapeHtml(mot.marca)}" oninput="atualizarCampoEja('marca', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Modelo</label>
+                            <input type="text" value="${escapeHtml(mot.modelo)}" oninput="atualizarCampoEja('modelo', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Ano de Fabricação</label>
+                            <input type="text" value="${escapeHtml(mot.anoFabricacao)}" oninput="atualizarCampoEja('anoFabricacao', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Placa</label>
+                            <input type="text" value="${escapeHtml(mot.placa)}" oninput="atualizarCampoEja('placa', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Capacidade Máxima de Estudantes</label>
+                            <input type="number" value="${escapeHtml(mot.capacidadeMaxima)}" oninput="atualizarCampoEja('capacidadeMaxima', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">CRLV nº</label>
+                            <input type="text" value="${escapeHtml(mot.crlv)}" oninput="atualizarCampoEja('crlv', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Data de Expedição CRLV</label>
+                            <input type="text" value="${escapeHtml(mot.dataExpedicaoCrlv)}" placeholder="DD/MM/AAAA" oninput="atualizarCampoEja('dataExpedicaoCrlv', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nome Completo do Proprietário</label>
+                            <input type="text" value="${escapeHtml(mot.proprietarioVeiculo)}" oninput="atualizarCampoEja('proprietarioVeiculo', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. DESCRIÇÃO DA ESCOLA E TURMA -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-blue-950">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                        3. Descrição da Escola e Turma
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Escola Certificadora</label>
+                            <input type="text" value="${escapeHtml(mot.escolaCertificadora)}" oninput="atualizarCampoEja('escolaCertificadora', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Anexo</label>
+                            <input type="text" value="${escapeHtml(mot.anexoEscola)}" oninput="atualizarCampoEja('anexoEscola', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Código MEC / INEP</label>
+                            <input type="text" value="${escapeHtml(mot.codigoInep)}" oninput="atualizarCampoEja('codigoInep', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Cidade</label>
+                            <input type="text" value="${escapeHtml(mot.cidadeEscola)}" oninput="atualizarCampoEja('cidadeEscola', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Turma</label>
+                            <input type="text" value="${escapeHtml(mot.turma)}" oninput="atualizarCampoEja('turma', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Eixo</label>
+                            <input type="text" value="${escapeHtml(mot.eixo)}" oninput="atualizarCampoEja('eixo', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Demanda de Movimento Social?</label>
+                            <div class="flex gap-2 mt-1">
+                                <button type="button" onclick="definirMovimentoSocial('SIM')" class="flex-1 py-2 rounded-xl text-xs font-extrabold border cursor-pointer ${mot.demandaMovimentoSocial === 'SIM' ? 'bg-blue-950 text-white border-blue-950' : 'bg-white text-slate-700 border-slate-300'}">SIM</button>
+                                <button type="button" onclick="definirMovimentoSocial('NÃO')" class="flex-1 py-2 rounded-xl text-xs font-extrabold border cursor-pointer ${mot.demandaMovimentoSocial !== 'SIM' ? 'bg-blue-950 text-white border-blue-950' : 'bg-white text-slate-700 border-slate-300'}">NÃO</button>
+                            </div>
+                        </div>
+                        <div class="${mot.demandaMovimentoSocial === 'SIM' ? '' : 'hidden'}">
+                            <label class="block text-xs font-bold text-amber-700 mb-1">Qual Movimento Social?</label>
+                            <input type="text" value="${escapeHtml(mot.qualMovimentoSocial)}" placeholder="Informe o movimento..." oninput="atualizarCampoEja('qualMovimentoSocial', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-400 bg-amber-50/40 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. ROTEIRO E PERCURSO -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-amber-400">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                        4. Roteiro e Percurso da Viagem
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nº de Estudantes Transportados</label>
+                            <input type="number" value="${escapeHtml(mot.numEstudantes)}" oninput="atualizarCampoEja('numEstudantes', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Distância Percorrida em KM (Ida/Volta)</label>
+                            <input type="number" step="0.1" value="${escapeHtml(mot.distanciaKm)}" oninput="atualizarCampoEja('distanciaKm', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Horário Início</label>
+                            <input type="time" value="${escapeHtml(mot.horarioInicio)}" oninput="atualizarCampoEja('horarioInicio', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Horário Término</label>
+                            <input type="time" value="${escapeHtml(mot.horarioTermino)}" oninput="atualizarCampoEja('horarioTermino', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Origem</label>
+                            <input type="text" value="${escapeHtml(mot.origem)}" oninput="atualizarCampoEja('origem', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Destino</label>
+                            <input type="text" value="${escapeHtml(mot.destino)}" oninput="atualizarCampoEja('destino', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Percurso por Localidades (Sítios, Fazendas, Distritos, Comunidades)</label>
+                            <textarea rows="2" oninput="atualizarCampoEja('localidades', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">${escapeHtml(mot.localidades)}</textarea>
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="block text-xs font-bold text-slate-600 mb-2">Tipos de Estradas que o Veículo Percorre (marque uma ou mais):</label>
+                            <div class="flex flex-wrap gap-3">
+                                ${[
+                                    { k: 'asfalto', l: 'Asfalto' },
+                                    { k: 'terraplanagem', l: 'Terraplanagem' },
+                                    { k: 'barro', l: 'Barro' },
+                                    { k: 'vicinais', l: 'Vicinais' },
+                                    { k: 'outros', l: 'Outros (caminho aberto, estrada desativada)' }
+                                ].map(est => `
+                                    <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold cursor-pointer">
+                                        <input type="checkbox" ${mot.tiposEstrada && mot.tiposEstrada[est.k] ? 'checked' : ''} onchange="atualizarEstradaEja('${est.k}', this.checked)" class="w-4 h-4 accent-blue-950">
+                                        <span>${est.l}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. DADOS FINANCEIROS PARA PAGAMENTO -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-emerald-600">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                        5. Dados Financeiros para Pagamento (Cálculo Automático)
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Viagens por Dia Letivo</label>
+                            <input type="number" min="1" value="${escapeHtml(mot.qtdViagensDia)}" oninput="atualizarCampoEja('qtdViagensDia', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Valor do KM (R$)</label>
+                            <input type="number" step="0.01" value="${escapeHtml(mot.valorKm)}" placeholder="Ex: 7.00" oninput="atualizarCampoEja('valorKm', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Valor Diário (R$)</label>
+                            <input id="input-valor-diario" type="number" step="0.01" value="${escapeHtml(mot.valorDiario)}" oninput="atualizarCampoEja('valorDiario', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/50 text-sm font-extrabold text-emerald-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Qtd. de Dias Letivos</label>
+                            <input type="number" value="${escapeHtml(mot.diasLetivos)}" placeholder="Ex: 67 ou 202" oninput="atualizarCampoEja('diasLetivos', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Valor Total Estimado das Viagens (R$)</label>
+                            <input id="input-valor-total" type="number" step="0.01" value="${escapeHtml(mot.valorTotalEstimado)}" oninput="atualizarCampoEja('valorTotalEstimado', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-blue-300 bg-blue-50/60 text-base font-black text-blue-950">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Observações Importantes</label>
+                            <input type="text" value="${escapeHtml(mot.observacoes)}" oninput="atualizarCampoEja('observacoes', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. DADOS BANCÁRIOS -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-blue-950">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                        6. Dados Bancários do Motorista
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Banco</label>
+                            <input type="text" value="${escapeHtml(mot.banco)}" placeholder="Ex: Banco do Brasil / Caixa" oninput="atualizarCampoEja('banco', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Conta Corrente com Dígito Verificador</label>
+                            <input type="text" value="${escapeHtml(mot.contaCorrente)}" placeholder="Ex: 12345-6" oninput="atualizarCampoEja('contaCorrente', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Chave PIX</label>
+                            <input type="text" value="${escapeHtml(mot.pix)}" oninput="atualizarCampoEja('pix', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. E-SOCIAL -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-amber-400">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950 mb-4 pb-2 border-b border-slate-100">
+                        7. Dados do e-Social
+                    </h5>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nome Completo</label>
+                            <input type="text" value="${escapeHtml(mot.esocialNome)}" oninput="atualizarCampoEja('esocialNome', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">PIS / PASEP / NIT</label>
+                            <input type="text" value="${escapeHtml(mot.esocialPis)}" oninput="atualizarCampoEja('esocialPis', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Estado Civil</label>
+                            <input type="text" value="${escapeHtml(mot.esocialEstadoCivil)}" oninput="atualizarCampoEja('esocialEstadoCivil', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Raça / Cor</label>
+                            <input type="text" value="${escapeHtml(mot.esocialRacaCor)}" oninput="atualizarCampoEja('esocialRacaCor', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nível de Instrução</label>
+                            <input type="text" value="${escapeHtml(mot.esocialInstrucao)}" oninput="atualizarCampoEja('esocialInstrucao', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Endereço Completo (e-Social)</label>
+                            <input type="text" value="${escapeHtml(mot.esocialEndereco)}" oninput="atualizarCampoEja('esocialEndereco', this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. DOCUMENTAÇÃO E UPLOADS -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200 border-t-4 border-t-blue-950">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-100">
+                        <h5 class="text-xs font-extrabold uppercase tracking-wider text-blue-950">
+                            8. Documentação do Motorista e Veículo (Uploads)
+                        </h5>
+                        <button onclick="gerarPdfUnicoMotorista()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
+                            📑 Unificar Todos em PDF Único
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${docsHtml}
+                    </div>
+                </div>
+
+                <!-- RODAPÉ DE EXCLUSÃO SEGURA -->
+                <div class="pt-4 flex justify-end">
+                    <button onclick="abrirModalExclusaoMotorista()" class="px-5 py-3 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+                        🗑️ Excluir / Desligar Motorista
+                    </button>
+                </div>
+            `;
+        }
+
+        function atualizarCampoEja(campo, valor) {
+            const lista = db.eja[ejaMunicipioAtual];
+            const mot = lista[ejaMotoristaIndex];
+            if (!mot) return;
+
+            mot[campo] = valor;
+
+            if (campo === 'nomeCompleto') {
+                const tituloEl = document.getElementById('titulo-ficha-motorista');
+                if (tituloEl) tituloEl.textContent = valor || 'Motorista sem nome';
+                const abaEl = document.getElementById(`aba-mot-${ejaMotoristaIndex}`);
+                if (abaEl) {
+                    const curto = (valor || `Motorista ${ejaMotoristaIndex + 1}`).split(' ').slice(0, 2).join(' ');
+                    abaEl.textContent = `${ejaMotoristaIndex + 1}. ${curto}`;
+                }
+            }
+
+            // Cálculo financeiro automático
+            if (['distanciaKm', 'valorKm', 'qtdViagensDia', 'diasLetivos'].includes(campo)) {
+                const km = parseFloat(mot.distanciaKm) || 0;
+                const vKm = parseFloat(mot.valorKm) || 0;
+                const viagens = parseFloat(mot.qtdViagensDia) || 1;
+                const dias = parseFloat(mot.diasLetivos) || 0;
+
+                if (km > 0 && vKm > 0) {
+                    const diario = (km * vKm * viagens).toFixed(2);
+                    mot.valorDiario = diario;
+                    const inpDiario = document.getElementById('input-valor-diario');
+                    if (inpDiario) inpDiario.value = diario;
+                }
+
+                const diarioAtual = parseFloat(mot.valorDiario) || 0;
+                if (diarioAtual > 0 && dias > 0) {
+                    const total = (diarioAtual * dias).toFixed(2);
+                    mot.valorTotalEstimado = total;
+                    const inpTotal = document.getElementById('input-valor-total');
+                    if (inpTotal) inpTotal.value = total;
+                }
+            } else if (campo === 'valorDiario') {
+                const diarioAtual = parseFloat(valor) || 0;
+                const dias = parseFloat(mot.diasLetivos) || 0;
+                if (diarioAtual > 0 && dias > 0) {
+                    const total = (diarioAtual * dias).toFixed(2);
+                    mot.valorTotalEstimado = total;
+                    const inpTotal = document.getElementById('input-valor-total');
+                    if (inpTotal) inpTotal.value = total;
+                }
+            }
+
+            salvarBancoDados();
+        }
+
+        function definirMovimentoSocial(opcao) {
+            const mot = db.eja[ejaMunicipioAtual][ejaMotoristaIndex];
+            mot.demandaMovimentoSocial = opcao;
+            salvarBancoDados();
+            renderizarEjaCampo();
+        }
+
+        function atualizarEstradaEja(chave, marcado) {
+            const mot = db.eja[ejaMunicipioAtual][ejaMotoristaIndex];
+            if (!mot.tiposEstrada) mot.tiposEstrada = {};
+            mot.tiposEstrada[chave] = marcado;
+            salvarBancoDados();
+        }
+
+        function anexarDocumentoEja(chave, inputEl) {
+            const file = inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const mot = db.eja[ejaMunicipioAtual][ejaMotoristaIndex];
+                if (!mot.documentos) mot.documentos = {};
+                mot.documentos[chave] = {
+                    name: file.name,
+                    type: file.type,
+                    dataUrl: ev.target.result
+                };
+                salvarBancoDados();
+                renderizarEjaCampo();
+                mostrarToast(`Arquivo "${file.name}" anexado com sucesso!`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removerDocumentoEja(chave) {
+            const mot = db.eja[ejaMunicipioAtual][ejaMotoristaIndex];
+            if (mot.documentos && mot.documentos[chave]) {
+                delete mot.documentos[chave];
+                salvarBancoDados();
+                renderizarEjaCampo();
+            }
+        }
+
+        // ==========================================
+        // 6. EXCLUSÃO COM JUSTIFICATIVA + ALERTA SEI + HISTÓRICO
+        // ==========================================
+        function abrirModalExclusaoMotorista() {
+            const mot = db.eja[ejaMunicipioAtual][ejaMotoristaIndex];
+            let modal = document.getElementById('modal-exclusao-mot');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'modal-exclusao-mot';
+                modal.className = 'fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4';
+                document.body.appendChild(modal);
+            }
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+                    <h4 class="text-lg font-extrabold text-red-700">Desligar / Excluir Motorista</h4>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Você está desligando <strong>${escapeHtml(mot.nomeCompleto)}</strong>. Todas as informações e documentos ficarão arquivados na aba <em>Motoristas Excluídos</em>.
+                    </p>
+                    <div class="mt-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Justificativa Obrigatória *</label>
+                        <textarea id="texto-justificativa-exclusao" rows="3" placeholder="Descreva o motivo do desligamento..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                    </div>
+                    <div class="mt-5 flex justify-end gap-2">
+                        <button onclick="document.getElementById('modal-exclusao-mot').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
+                        <button onclick="confirmarExclusaoMotorista()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer">Confirmar Desligamento</button>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function confirmarExclusaoMotorista() {
+            const just = (document.getElementById('texto-justificativa-exclusao').value || '').trim();
+            if (!just) {
+                mostrarToast('Por favor, preencha a justificativa antes de continuar.');
+                return;
+            }
+            const lista = db.eja[ejaMunicipioAtual];
+            const [removido] = lista.splice(ejaMotoristaIndex, 1);
+            const munObj = MUNICIPIOS_EJA_LISTA.find(m => m.id === ejaMunicipioAtual);
+
+            db.ejaExcluidos.unshift({
+                municipioId: ejaMunicipioAtual,
+                municipioNome: munObj ? munObj.nome : ejaMunicipioAtual,
+                justificativa: just,
+                dataExclusao: new Date().toLocaleDateString('pt-BR'),
+                motorista: removido
+            });
+
+            ejaMotoristaIndex = 0;
+            salvarBancoDados();
+            document.getElementById('modal-exclusao-mot').classList.add('hidden');
+            renderizarEjaCampo();
+
+            let alertaSei = document.getElementById('modal-alerta-sei');
+            if (!alertaSei) {
+                alertaSei = document.createElement('div');
+                alertaSei.id = 'modal-alerta-sei';
+                alertaSei.className = 'fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4';
+                document.body.appendChild(alertaSei);
+            }
+            alertaSei.innerHTML = `
+                <div class="bg-red-600 text-white rounded-3xl max-w-md w-full p-7 shadow-2xl border-4 border-amber-300 text-center">
+                    <div class="text-4xl mb-3">⚠️</div>
+                    <h4 class="text-xl font-black uppercase tracking-wide">GERE SEI INFORMANDO O DESLIGAMENTO À SUORG</h4>
+                    <p class="text-xs text-red-100 mt-2">O motorista foi arquivado com segurança na aba "Motoristas Excluídos".</p>
+                    <button onclick="document.getElementById('modal-alerta-sei').classList.add('hidden')" class="mt-5 px-6 py-2.5 rounded-xl bg-white text-red-700 text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+                        Ciente
+                    </button>
+                </div>
+            `;
+            alertaSei.classList.remove('hidden');
+        }
+
+        function renderizarExcluidosEja(container) {
+            if (db.ejaExcluidos.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                        <p class="text-sm text-slate-500">Nenhum motorista desligado/excluído no arquivo.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="space-y-3">
+                    ${db.ejaExcluidos.map((reg, idx) => `
+                        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold uppercase">${escapeHtml(reg.municipioNome)}</span>
+                                    <span class="text-xs text-slate-400">Desligado em: ${escapeHtml(reg.dataExclusao)}</span>
+                                </div>
+                                <h5 class="text-base font-extrabold text-slate-900 mt-1">${escapeHtml(reg.motorista.nomeCompleto)}</h5>
+                                <p class="text-xs text-red-700 mt-1"><strong>Justificativa:</strong> ${escapeHtml(reg.justificativa)}</p>
+                            </div>
+                            <button onclick="reativarMotoristaExcluido(${idx})" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">
+                                ♻️ Religar / Reativar na GRE
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function reativarMotoristaExcluido(idx) {
+            const [reg] = db.ejaExcluidos.splice(idx, 1);
+            if (!db.eja[reg.municipioId]) db.eja[reg.municipioId] = [];
+            db.eja[reg.municipioId].push(reg.motorista);
+            ejaMunicipioAtual = reg.municipioId;
+            ejaMotoristaIndex = db.eja[reg.municipioId].length - 1;
+            ejaMostrandoExcluidos = false;
+            salvarBancoDados();
+            renderizarEjaCampo();
+            mostrarToast(`Motorista ${reg.motorista.nomeCompleto} reativado com sucesso!`);
+        }
+
+        // ==========================================
+        // 7. GERAR CADASTRO OFICIAL (ANEXO 2)
+        // ==========================================
+        function gerarCadastroAnexo2() {
+            const mot = db.eja[ejaMunicipioAtual][ejaMotoristaIndex];
+            const est = mot.tiposEstrada || {};
+            const mark = (v) => v ? 'X' : '&nbsp;&nbsp;';
+
+            document.getElementById('area-impressao-anexo2').innerHTML = `
+                <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
+                    <div class="font-extrabold text-sm">SECRETARIA DE EDUCAÇÃO DO ESTADO DE PERNAMBUCO - SEE</div>
+                    <div class="font-bold text-xs">SUPERINTENDÊNCIA DE ORGANIZAÇÃO DA REDE ESCOLAR – SUORG • GERÊNCIA DE TRANSPORTE ESCOLAR - GTRAE</div>
+                    <div class="font-extrabold text-xs mt-1">GERÊNCIA REGIONAL DE EDUCAÇÃO SERTÃO CENTRAL • ANEXO 2 — TRANSPORTE ESCOLAR DO CAMPO</div>
+                    <div class="font-black text-sm mt-2 uppercase underline">FORMULÁRIO DE CADASTRO DE MOTORISTA</div>
+                </div>
+
+                <div class="font-extrabold bg-slate-200 px-2 py-1 border border-slate-900">1 – DADOS DO MOTORISTA:</div>
+                <table class="w-full border-collapse border border-slate-900 mb-3">
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>Nome Completo:</strong> ${escapeHtml(mot.nomeCompleto)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>MEI nº:</strong> ${escapeHtml(mot.mei)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>CNH nº:</strong> ${escapeHtml(mot.cnh)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Categoria:</strong> ${escapeHtml(mot.categoria)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>RG nº:</strong> ${escapeHtml(mot.rg)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Órgão Expedidor:</strong> ${escapeHtml(mot.orgaoExpedidor)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Telefones:</strong> ${escapeHtml(mot.telefone)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>CPF nº:</strong> ${escapeHtml(mot.cpf)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>Endereço completo:</strong> ${escapeHtml(mot.endereco)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>Cidade/UF:</strong> ${escapeHtml(mot.cidadeUf)}</td>
+                    </tr>
+                </table>
+
+                <div class="font-extrabold bg-slate-200 px-2 py-1 border border-slate-900">2 – DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR:</div>
+                <table class="w-full border-collapse border border-slate-900 mb-3">
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>Tipo de Veículo:</strong> ${escapeHtml(mot.tipoVeiculo)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Marca:</strong> ${escapeHtml(mot.marca)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Modelo:</strong> ${escapeHtml(mot.modelo)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Ano de Fabricação:</strong> ${escapeHtml(mot.anoFabricacao)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Placa:</strong> ${escapeHtml(mot.placa)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>CRLV nº:</strong> ${escapeHtml(mot.crlv)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Data da Exp.:</strong> ${escapeHtml(mot.dataExpedicaoCrlv)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>Capacidade Máxima de Lotação de estudantes:</strong> ${escapeHtml(mot.capacidadeMaxima)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>Nome Completo do Proprietário do Veículo:</strong> ${escapeHtml(mot.proprietarioVeiculo)}</td>
+                    </tr>
+                </table>
+
+                <div class="font-extrabold bg-slate-200 px-2 py-1 border border-slate-900">3 – DADOS DA TURMA E ROTEIRO:</div>
+                <table class="w-full border-collapse border border-slate-900 mb-3">
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Escola Certificadora:</strong> ${escapeHtml(mot.escolaCertificadora)}</td>
+                        <td class="border border-slate-900 p-1.5"><strong>Anexo:</strong> ${escapeHtml(mot.anexoEscola)}</td>
+                        <td class="border border-slate-900 p-1.5"><strong>Código MEC/INEP:</strong> ${escapeHtml(mot.codigoInep)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5"><strong>Cidade:</strong> ${escapeHtml(mot.cidadeEscola)}</td>
+                        <td class="border border-slate-900 p-1.5"><strong>Turma:</strong> ${escapeHtml(mot.turma)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Eixo:</strong> ${escapeHtml(mot.eixo)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4">
+                            <strong>Demanda de Movimento Social:</strong> SIM (${mark(mot.demandaMovimentoSocial === 'SIM')}) &nbsp;&nbsp; NÃO (${mark(mot.demandaMovimentoSocial !== 'SIM')})
+                            ${mot.demandaMovimentoSocial === 'SIM' ? `&nbsp;&nbsp; <strong>Qual?</strong> ${escapeHtml(mot.qualMovimentoSocial)}` : ''}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Nº de Estudantes Transportados:</strong> ${escapeHtml(mot.numEstudantes)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Distância Percorrida em KM (Ida e Volta):</strong> ${escapeHtml(mot.distanciaKm)} km</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Origem:</strong> ${escapeHtml(mot.origem)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Destino:</strong> ${escapeHtml(mot.destino)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Horário (início):</strong> ${escapeHtml(mot.horarioInicio)}</td>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>Horário (término):</strong> ${escapeHtml(mot.horarioTermino)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4"><strong>Percurso projetado (localidades/sítios/comunidades):</strong> ${escapeHtml(mot.localidades)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="4">
+                            <strong>Tipos de estradas:</strong>
+                            (${mark(est.asfalto)}) asfalto;
+                            (${mark(est.terraplanagem)}) terraplanagem;
+                            (${mark(est.barro)}) barro;
+                            (${mark(est.vicinais)}) vicinais;
+                            (${mark(est.outros)}) outros
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="font-extrabold bg-slate-200 px-2 py-1 border border-slate-900">DADOS FINANCEIROS PARA PAGAMENTO:</div>
+                <table class="w-full border-collapse border border-slate-900 mb-4">
+                    <tr>
+                        <td class="border border-slate-900 p-1.5"><strong>Quantidade de Viagens por dia letivo:</strong> ${escapeHtml(mot.qtdViagensDia)}</td>
+                        <td class="border border-slate-900 p-1.5"><strong>Valor do Km em R$:</strong> R$ ${escapeHtml(mot.valorKm)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5"><strong>Valor Unitário de cada viagem por dia em R$:</strong> R$ ${escapeHtml(mot.valorDiario)}</td>
+                        <td class="border border-slate-900 p-1.5"><strong>Valor Total Estimado (${escapeHtml(mot.diasLetivos)} dias letivos):</strong> R$ ${escapeHtml(mot.valorTotalEstimado)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-slate-900 p-1.5" colspan="2"><strong>OBSERVAÇÕES IMPORTANTES:</strong> ${escapeHtml(mot.observacoes)}</td>
+                    </tr>
+                </table>
+
+                <p class="text-[11px] text-justify mb-6">
+                    Declaro estar ciente de minhas responsabilidades legais, em especial no que se refere ao cumprimento das normas de trânsito para o Transporte Escolar, bem como sobre os valores a serem pagos após a execução do serviço.
+                </p>
+
+                <div class="text-right mb-8">__________________________, _____ de ______________ 2026.</div>
+                <div class="grid grid-cols-3 gap-4 text-center pt-4">
+                    <div class="border-t border-slate-900 pt-1">Assinatura do Motorista</div>
+                    <div class="border-t border-slate-900 pt-1">Gerente da Regional / Matrícula</div>
+                    <div class="border-t border-slate-900 pt-1">Coordenador(a) do Transporte / Matrícula</div>
+                </div>
+            `;
+
+            document.getElementById('modal-anexo2').classList.remove('hidden');
+        }
+
+        function fecharModalAnexo2() {
+            document.getElementById('modal-anexo2').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 8. UNIFICAR DOCUMENTOS EM PDF ÚNICO
+        // ==========================================
+        async function gerarPdfUnicoMotorista() {
+            const mot = db.eja[ejaMunicipioAtual][ejaMotoristaIndex];
+            const docs = mot.documentos || {};
+            const chavesAnexadas = CATEGORIAS_DOCS_EJA.filter(c => docs[c.key]);
+
+            if (chavesAnexadas.length === 0) {
+                mostrarToast('Anexe pelo menos um documento (PDF ou Imagem) antes de gerar o PDF único.');
+                return;
+            }
+
+            try {
+                mostrarToast('Gerando PDF único unificado, aguarde...');
+                const { PDFDocument } = PDFLib;
+                const pdfFinal = await PDFDocument.create();
+
+                for (const cat of chavesAnexadas) {
+                    const arq = docs[cat.key];
+                    const base64Data = arq.dataUrl.split(',')[1];
+                    const bytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+
+                    if (arq.type === 'application/pdf') {
+                        const pdfOrigem = await PDFDocument.load(bytes);
+                        const paginas = await pdfFinal.copyPages(pdfOrigem, pdfOrigem.getPageIndices());
+                        paginas.forEach(p => pdfFinal.addPage(p));
+                    } else if (arq.type && arq.type.startsWith('image/')) {
+                        const page = pdfFinal.addPage([595.28, 841.89]); // A4
+                        let img;
+                        if (arq.type === 'image/png') {
+                            img = await pdfFinal.embedPng(bytes);
+                        } else {
+                            img = await pdfFinal.embedJpg(bytes);
+                        }
+                        const dims = img.scaleToFit(515, 760);
+                        page.drawImage(img, {
+                            x: (595.28 - dims.width) / 2,
+                            y: (841.89 - dims.height) / 2,
+                            width: dims.width,
+                            height: dims.height
+                        });
+                    }
+                }
+
+                const pdfBytes = await pdfFinal.save();
+                const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const nomeLimpo = (mot.nomeCompleto || 'Motorista').replace(/[^a-zA-Z0-9À-ÿ _-]/g, '').trim().replace(/\s+/g, '_');
+                a.href = url;
+                a.download = `Documentacao_Completa_${nomeLimpo}.pdf`;
+                a.click();
+                URL.revokeObjectURL(url);
+                mostrarToast('PDF único gerado e baixado com sucesso!');
+            } catch (err) {
+                console.error(err);
+                mostrarToast('Erro ao unificar PDF. Verifique se os arquivos anexados são PDFs válidos ou imagens JPG/PNG.');
+            }
+        }
+
+        // ==========================================
+        // 9. LEMBRETES E DIAS ÚTEIS (EJA CAMPO)
+        // ==========================================
+        function obterUltimoDiaUtilMes(ano, mes) {
+            let dia = new Date(ano, mes + 1, 0);
+            while (dia.getDay() === 0 || dia.getDay() === 6) {
+                dia.setDate(dia.getDate() - 1);
+            }
+            return dia;
+        }
+
+        function obterTerceiroDiaUtilMes(ano, mes) {
+            let dia = new Date(ano, mes, 1);
+            let uteis = 0;
+            while (uteis < 3) {
+                if (dia.getDay() !== 0 && dia.getDay() !== 6) {
+                    uteis++;
+                    if (uteis === 3) break;
+                }
+                dia.setDate(dia.getDate() + 1);
+            }
+            return dia;
+        }
+
+        function contarDiasUteisEntre(dataInicio, dataFim) {
+            const inicio = new Date(dataInicio.getFullYear(), dataInicio.getMonth(), dataInicio.getDate());
+            const fim = new Date(dataFim.getFullYear(), dataFim.getMonth(), dataFim.getDate());
+            if (fim < inicio) return -1;
+            let count = 0;
+            const atual = new Date(inicio);
+            while (atual < fim) {
+                atual.setDate(atual.getDate() + 1);
+                if (atual.getDay() !== 0 && atual.getDay() !== 6) count++;
+            }
+            return count;
+        }
+
+        function formatarDataBR(data) {
+            return `${String(data.getDate()).padStart(2, '0')}/${String(data.getMonth() + 1).padStart(2, '0')}/${data.getFullYear()}`;
+        }
+
+        function calcularStatusLembretes(dataBase = new Date()) {
+            const hoje = new Date(dataBase.getFullYear(), dataBase.getMonth(), dataBase.getDate());
+            const ultimoUtilAtual = obterUltimoDiaUtilMes(hoje.getFullYear(), hoje.getMonth());
+            const isUltimoDiaUtil = hoje.getTime() === ultimoUtilAtual.getTime();
+
+            const terceiroUtilAtual = obterTerceiroDiaUtilMes(hoje.getFullYear(), hoje.getMonth());
+            let proximoPrazo = terceiroUtilAtual;
+            if (hoje > terceiroUtilAtual) {
+                const proxMes = hoje.getMonth() === 11 ? 0 : hoje.getMonth() + 1;
+                const proxAno = hoje.getMonth() === 11 ? hoje.getFullYear() + 1 : hoje.getFullYear();
+                proximoPrazo = obterTerceiroDiaUtilMes(proxAno, proxMes);
+            }
+
+            const diasUteisRestantes = contarDiasUteisEntre(hoje, proximoPrazo);
+            return { hoje, isUltimoDiaUtil, proximoPrazo, diasUteisRestantes };
+        }
+
+        function atualizarBadgesLembretes() {
+            const status = calcularStatusLembretes();
+            const badge = document.getElementById('badge-dias-lembrete');
+            const mini = document.getElementById('mini-contagem-lembretes');
+            const txt = status.diasUteisRestantes === 0 ? 'Hoje!' : `${status.diasUteisRestantes}d úteis`;
+            if (badge) badge.textContent = txt;
+            if (mini) mini.textContent = `• Prazo 3º dia útil: ${txt}`;
+        }
+
+        function verificarBannerUltimoDiaUtil() {
+            const status = calcularStatusLembretes();
+            if (status.isUltimoDiaUtil && !document.getElementById('banner-ultimo-dia-util')) {
+                const banner = document.createElement('div');
+                banner.id = 'banner-ultimo-dia-util';
+                banner.className = 'fixed bottom-4 right-4 z-40 max-w-sm bg-red-600 text-white px-4 py-3.5 rounded-2xl shadow-2xl border-2 border-red-300 flex items-start gap-3 animate-bounce';
+                banner.innerHTML = `
+                    <div class="text-xl leading-none">🚨</div>
+                    <div class="flex-1">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-red-100">Aviso Obrigatório • Fim de Mês</div>
+                        <div class="text-sm font-extrabold mt-0.5">Cobrar articuladores até terceiro dia útil</div>
+                        <button onclick="abrirModalLembretes()" class="mt-2 px-3 py-1 rounded-lg bg-white text-red-700 text-xs font-extrabold cursor-pointer">Ver Prazos</button>
+                    </div>
+                    <button onclick="this.parentElement.remove()" class="text-red-200 hover:text-white font-bold text-sm cursor-pointer">✕</button>
+                `;
+                document.body.appendChild(banner);
+            }
+        }
+
+        window.abrirModalLembretes = function() {
+            let modal = document.getElementById('modal-lembretes-gre');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'modal-lembretes-gre';
+                modal.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4';
+                document.body.appendChild(modal);
+            }
+
+            const status = calcularStatusLembretes();
+            const lembretesSalvos = JSON.parse(localStorage.getItem('gre_lembretes_personalizados') || '[]');
+
+            const listaHtml = lembretesSalvos.length === 0
+                ? `<p class="text-xs text-slate-400 italic py-3 text-center">Nenhum lembrete personalizado cadastrado.</p>`
+                : lembretesSalvos.map((item, idx) => {
+                    const hojeStr = new Date().toISOString().split('T')[0];
+                    const diffDias = Math.ceil((new Date(item.data + 'T00:00:00') - new Date(hojeStr + 'T00:00:00')) / (1000 * 60 * 60 * 24));
+                    const badgeCor = diffDias < 0 ? 'bg-red-100 text-red-700' : (diffDias <= 2 ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700');
+                    const badgeTxt = diffDias < 0 ? `Vencido há ${Math.abs(diffDias)}d` : (diffDias === 0 ? 'Vence hoje!' : `Faltam ${diffDias} dia(s)`);
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">${escapeHtml(item.titulo)}</div>
+                                <div class="text-xs text-slate-500 mt-0.5">
+                                    Prazo: <strong>${item.data.split('-').reverse().join('/')}</strong> • Recorrência: <span class="capitalize">${escapeHtml(item.recorrencia)}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeCor}">${badgeTxt}</span>
+                                <button onclick="removerLembretePersonalizado(${idx})" class="text-slate-400 hover:text-red-600 text-xs font-bold px-2 py-1 rounded-lg hover:bg-red-50 transition cursor-pointer">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            modal.innerHTML = `
+                <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Painel de Prazos • EJA Campo</span>
+                            <h3 class="text-lg font-extrabold text-slate-900">Lembretes e Cobranças</h3>
+                        </div>
+                        <button onclick="fecharModalLembretes()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+                    </div>
+
+                    <div class="mt-4 p-4 rounded-2xl ${status.isUltimoDiaUtil ? 'bg-red-600 text-white' : 'bg-amber-50 border border-amber-200 text-slate-800'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider ${status.isUltimoDiaUtil ? 'text-red-100' : 'text-amber-700'}">
+                                Regra Automática • Relatório EJA Campo
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${status.isUltimoDiaUtil ? 'bg-white text-red-600' : 'bg-amber-500 text-white'}">
+                                ${status.diasUteisRestantes === 0 ? 'Último dia!' : `Faltam ${status.diasUteisRestantes} dia(s) útil(eis)`}
+                            </span>
+                        </div>
+                        <p class="text-sm font-bold mt-1.5">
+                            ${status.isUltimoDiaUtil ? '🚨 HOJE É O ÚLTIMO DIA ÚTIL: Cobrar articuladores até terceiro dia útil!' : 'Cobrar articuladores do EJA Campo até o 3º dia útil do mês.'}
+                        </p>
+                        <p class="text-xs mt-1 ${status.isUltimoDiaUtil ? 'text-red-100' : 'text-slate-600'}">
+                            Próximo prazo limite (3º dia útil): <strong>${formatarDataBR(status.proximoPrazo)}</strong>
+                        </p>
+                    </div>
+
+                    <div class="mt-5">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Adicionar Novo Lembrete</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input id="novo-lembrete-titulo" type="text" placeholder="Ex: Cobrar relatórios de pagamento..." class="sm:col-span-2 w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Data Limite</label>
+                                <input id="novo-lembrete-data" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Recorrência</label>
+                                <select id="novo-lembrete-recorrencia" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                                    <option value="única">Única</option>
+                                    <option value="diária">Diária</option>
+                                    <option value="semanal">Semanal</option>
+                                    <option value="mensal">Mensal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="salvarNovoLembretePersonalizado()" class="mt-3 w-full py-2.5 rounded-xl bg-blue-950 hover:bg-blue-800 text-white text-xs font-extrabold uppercase tracking-wider transition cursor-pointer">
+                            + Salvar Lembrete
+                        </button>
+                    </div>
+
+                    <div class="mt-5">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Lembretes Ativos</h4>
+                        <div class="space-y-2">${listaHtml}</div>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        };
+
+        window.fecharModalLembretes = function() {
+            const modal = document.getElementById('modal-lembretes-gre');
+            if (modal) modal.classList.add('hidden');
+        };
+
+        window.salvarNovoLembretePersonalizado = function() {
+            const tituloEl = document.getElementById('novo-lembrete-titulo');
+            const dataEl = document.getElementById('novo-lembrete-data');
+            const recEl = document.getElementById('novo-lembrete-recorrencia');
+            if (!tituloEl || !dataEl || !tituloEl.value.trim() || !dataEl.value) return;
+
+            const lista = JSON.parse(localStorage.getItem('gre_lembretes_personalizados') || '[]');
+            lista.push({
+                titulo: tituloEl.value.trim(),
+                data: dataEl.value,
+                recorrencia: recEl ? recEl.value : 'única'
+            });
+            localStorage.setItem('gre_lembretes_personalizados', JSON.stringify(lista));
+            window.abrirModalLembretes();
+        };
+
+        window.removerLembretePersonalizado = function(idx) {
+            const lista = JSON.parse(localStorage.getItem('gre_lembretes_personalizados') || '[]');
+            lista.splice(idx, 1);
+            localStorage.setItem('gre_lembretes_personalizados', JSON.stringify(lista));
+            window.abrirModalLembretes();
+        };
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Inicialização ao carregar
+        window.addEventListener('DOMContentLoaded', () => {
+            aplicarPerfilTema(localStorage.getItem('gre_perfil_tema') || 'dia');
+            const usuarioSalvo = sessionStorage.getItem('gre_usuario_ativo');
+            if (usuarioSalvo && USUARIOS_PERMITIDOS.includes(usuarioSalvo)) {
+                iniciarPainel(usuarioSalvo);
+            }
+        });
+    </script>
+</body>
+</html>
