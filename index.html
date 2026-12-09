@@ -1,11 +1,2296 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chefe dos Transportes — GRE Sertão Central</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chefe Transportes">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Crect x='14' y='28' width='72' height='42' rx='10' fill='%23f59e0b'/%3E%3Crect x='20' y='34' width='16' height='14' rx='3' fill='%230f172a'/%3E%3Crect x='40' y='34' width='16' height='14' rx='3' fill='%230f172a'/%3E%3Crect x='60' y='34' width='18' height='14' rx='3' fill='%230f172a'/%3E%3Ccircle cx='30' cy='72' r='8' fill='%23e2e8f0'/%3E%3Ccircle cx='70' cy='72' r='8' fill='%23e2e8f0'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        body.tema-dia {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        body.tema-noite {
+            background-color: #090d16;
+            color: #f1f5f9;
+        }
+        body.tema-noite .card-surface {
+            background-color: #111827 !important;
+            border-color: #1f2937 !important;
+            color: #f1f5f9 !important;
+        }
+        body.tema-noite .card-subsurface {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        body.tema-noite input,
+        body.tema-noite select,
+        body.tema-noite textarea {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.tema-noite .text-slate-800,
+        body.tema-noite .text-slate-900 {
+            color: #f8fafc !important;
+        }
+        body.tema-noite .text-slate-600,
+        body.tema-noite .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        body.tema-noite .bg-white {
+            background-color: #111827 !important;
+        }
+        body.tema-noite .bg-slate-50,
+        body.tema-noite .bg-slate-100 {
+            background-color: #1e293b !important;
+        }
+        body.tema-noite .border-slate-200,
+        body.tema-noite .border-slate-100 {
+            border-color: #1f2937 !important;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="tema-dia min-h-screen flex flex-col">
+
+    <!-- Notificação Toast Flutuante -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 text-sm font-medium flex items-center gap-3">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Operação realizada!</span>
+    </div>
+
+    <!-- Modal de Instrução App Android -->
+    <div id="modal-android" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-surface bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 flex items-center justify-center text-xl">📲</div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Instalar como App no Android</h3>
+                        <p class="text-xs text-slate-500">Acesso direto pela tela inicial do celular</p>
+                    </div>
+                </div>
+                <button onclick="fecharModalAndroid()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <ol class="space-y-3 text-sm text-slate-600 mb-6">
+                <li class="flex gap-2.5"><span class="font-bold text-amber-600">1.</span><span>Abra o link publicado no <strong>Google Chrome</strong> do seu Android.</span></li>
+                <li class="flex gap-2.5"><span class="font-bold text-amber-600">2.</span><span>Toque no menu de <strong>três pontinhos (⋮)</strong> no canto superior direito.</span></li>
+                <li class="flex gap-2.5"><span class="font-bold text-amber-600">3.</span><span>Selecione <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</span></li>
+                <li class="flex gap-2.5"><span class="font-bold text-amber-600">4.</span><span>O ícone <strong>Chefe dos Transportes</strong> aparecerá na sua tela inicial abrindo em tela cheia.</span></li>
+            </ol>
+            <button onclick="fecharModalAndroid()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">Entendi</button>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Personalizado -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-surface bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 id="confirm-titulo" class="font-bold text-slate-900 text-base mb-2">Confirmar ação</h3>
+            <p id="confirm-texto" class="text-sm text-slate-600 mb-6">Deseja prosseguir?</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="fecharConfirm()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Cancelar</button>
+                <button id="confirm-btn-ok" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TELA DE LOGIN ==================== -->
+    <section id="tela-login" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white">
+        <div class="w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 shadow-2xl">
+            <div class="flex flex-col items-center text-center mb-7">
+                <svg class="w-20 h-20 mb-3 drop-shadow-lg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 46C18 36.0589 26.0589 28 36 28H84C93.9411 28 102 36.0589 102 46V78C102 82.4183 98.4183 86 94 86H26C21.5817 86 18 82.4183 18 78V46Z" fill="#F59E0B"/>
+                    <path d="M26 36H94V60H26V36Z" fill="#0F172A"/>
+                    <rect x="31" y="40" width="18" height="16" rx="3" fill="#38BDF8" fill-opacity="0.85"/>
+                    <rect x="52" y="40" width="18" height="16" rx="3" fill="#38BDF8" fill-opacity="0.85"/>
+                    <rect x="73" y="40" width="16" height="16" rx="3" fill="#38BDF8" fill-opacity="0.85"/>
+                    <circle cx="36" cy="86" r="11" fill="#1E293B" stroke="#F8FAFC" stroke-width="3"/>
+                    <circle cx="84" cy="86" r="11" fill="#1E293B" stroke="#F8FAFC" stroke-width="3"/>
+                    <rect x="48" y="68" width="24" height="6" rx="3" fill="#0F172A"/>
+                </svg>
+                <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400">GRE Sertão Central • Salgueiro-PE</span>
+                <h1 class="text-2xl font-black tracking-tight text-white mt-1">Chefe dos Transportes</h1>
+                <p class="text-xs text-slate-400 mt-1">Gestão Municipal, Escolas Estaduais e EJA Campo</p>
+            </div>
+
+            <form onsubmit="realizarLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Usuário Autorizado</label>
+                    <select id="login-usuario" required class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:border-amber-400">
+                        <option value="RONALDO">RONALDO</option>
+                        <option value="JULIANA">JULIANA</option>
+                        <option value="VANIA">VANIA</option>
+                        <option value="EQUIPE TRANSPORTE">EQUIPE TRANSPORTE</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Senha de Acesso</label>
+                    <input type="password" id="login-senha" value="1234" required placeholder="Digite a senha" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
+                </div>
+                <p id="login-erro" class="hidden text-xs text-rose-400 font-semibold text-center">Usuário ou senha inválidos.</p>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition transform active:scale-[0.99]">
+                    ACESSAR PAINEL
+                </button>
+            </form>
+            <p class="text-center text-[11px] text-slate-500 mt-6">desenvolvido por <span class="text-slate-300 font-semibold">Ronaldo Paz</span></p>
+        </div>
+    </section>
+
+    <!-- ==================== SISTEMA PRINCIPAL ==================== -->
+    <div id="sistema-principal" class="hidden flex-1 flex flex-col">
+        <!-- Barra Superior Institucional -->
+        <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="irParaInicio()">
+                    <svg class="w-10 h-10 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 46C18 36.0589 26.0589 28 36 28H84C93.9411 28 102 36.0589 102 46V78C102 82.4183 98.4183 86 94 86H26C21.5817 86 18 82.4183 18 78V46Z" fill="#F59E0B"/>
+                        <path d="M26 36H94V60H26V36Z" fill="#0F172A"/>
+                        <rect x="31" y="40" width="18" height="16" rx="3" fill="#38BDF8"/>
+                        <rect x="52" y="40" width="18" height="16" rx="3" fill="#38BDF8"/>
+                        <rect x="73" y="40" width="16" height="16" rx="3" fill="#38BDF8"/>
+                        <circle cx="36" cy="86" r="11" fill="#1E293B" stroke="#F8FAFC" stroke-width="3"/>
+                        <circle cx="84" cy="86" r="11" fill="#1E293B" stroke="#F8FAFC" stroke-width="3"/>
+                    </svg>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-black text-base sm:text-lg tracking-tight text-white leading-none">Chefe dos Transportes</h1>
+                            <span id="status-nuvem" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 border border-slate-700 text-slate-300">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <span>Conectando...</span>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-amber-400 font-semibold mt-0.5">GRE Sertão Central • Operador: <span id="usuario-logado-nome" class="text-white">RONALDO</span></p>
+                    </div>
+                </div>
+
+                <!-- Controles do Topo -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="alternarTema()" id="btn-tema" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Alternar entre Perfil Dia e Perfil Noite">
+                        <span id="icone-tema">🌙</span>
+                        <span id="texto-tema">Perfil Noite</span>
+                    </button>
+                    <button onclick="abrirModalAndroid()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Adicionar à tela inicial do Android">
+                        <span>📲</span>
+                        <span class="hidden sm:inline">App Android</span>
+                    </button>
+                    <button onclick="irParaInicio()" id="btn-voltar-inicio" class="hidden px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+                        ← Tela Inicial
+                    </button>
+                    <button onclick="sairSistema()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+                        Sair
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Dinâmico -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+            <!-- ==================== 1. TELA INICIAL (GRADE 3x3) ==================== -->
+            <section id="visao-inicio" class="fade-in space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Painel Geral da Jurisdição</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Selecione um município para gerenciar Prefeitura, Anexo III e Escolas Estaduais, ou acesse o EJA Campo e portais oficiais.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-semibold">
+                        <span class="px-3 py-1.5 rounded-xl bg-blue-950 text-amber-400 font-bold">8 Municípios • 28 Escolas • 26 Motoristas EJA</span>
+                    </div>
+                </div>
+
+                <!-- Grade 3 em 3 colunas -->
+                <div id="grade-inicio" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- ==================== 2. VISÃO DO MUNICÍPIO (COM ESCOLAS E ANEXO III) ==================== -->
+            <section id="visao-municipio" class="hidden fade-in space-y-6">
+                <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="h-2 bg-gradient-to-r from-blue-950 via-blue-800 to-amber-500"></div>
+                    <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-blue-950 text-amber-400">Município Jurisdicionado</span>
+                                <span id="mun-badge-escolas" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">0 Escolas</span>
+                            </div>
+                            <h2 id="mun-titulo" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">SALGUEIRO</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Gestão de convênio municipal, Anexo III, demandas e escolas estaduais vinculadas.</p>
+                        </div>
+                        <button onclick="irParaInicio()" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                            ← Voltar para Municípios
+                        </button>
+                    </div>
+
+                    <!-- Abas Internas do Município -->
+                    <div class="px-5 sm:px-6 border-t border-slate-100 flex flex-wrap gap-2 py-3 bg-slate-50/70">
+                        <button onclick="mudarAbaMunicipio('escolas')" id="tab-mun-escolas" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-blue-950 text-white shadow-sm">
+                            🏫 Escolas Estaduais (Anexos I, II e PCD/X)
+                        </button>
+                        <button onclick="mudarAbaMunicipio('documentos')" id="tab-mun-documentos" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
+                            📂 Anexo III & Prestação de Contas
+                        </button>
+                        <button onclick="mudarAbaMunicipio('gestao')" id="tab-mun-gestao" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
+                            🏛️ Prefeitura & Secretaria
+                        </button>
+                        <button onclick="mudarAbaMunicipio('demandas')" id="tab-mun-demandas" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
+                            📝 Demandas e Pendências
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ABA A: ESCOLAS ESTADUAIS DO MUNICÍPIO -->
+                <div id="conteudo-mun-escolas" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Escolas Estaduais do Município</h3>
+                            <p class="text-xs text-slate-500">Clique em uma escola para expandir os dados da gestão e anexar Anexo I, Anexo I Consolidado, Anexo II, Anexo II Consolidado e Anexo X (PCD).</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="expandirTodasEscolas(true)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+                                ▼ Expandir Todas
+                            </button>
+                            <button onclick="expandirTodasEscolas(false)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+                                ▲ Minimizar Todas
+                            </button>
+                            <button onclick="abrirFormNovaEscola()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                                + Nova Escola Estadual
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Formulário para Adicionar Nova Escola -->
+                    <div id="box-nova-escola" class="hidden card-surface bg-white rounded-2xl border-2 border-emerald-500/40 p-5 shadow-md">
+                        <h4 class="font-bold text-sm text-emerald-700 mb-3">➕ Cadastrar Nova Escola Estadual neste Município</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nome da Escola *</label>
+                                <input type="text" id="nova-esc-nome" placeholder="Ex: EREM..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Código INEP *</label>
+                                <input type="text" id="nova-esc-inep" placeholder="Ex: 2601..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Gestor(a)</label>
+                                <input type="text" id="nova-esc-gestor" placeholder="Nome completo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Telefone Gestor(a)</label>
+                                <input type="text" id="nova-esc-tel-gestor" placeholder="(87) 9..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Assistente / Adjunto(a)</label>
+                                <input type="text" id="nova-esc-adjunto" placeholder="Nome completo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Telefone Adjunto(a)</label>
+                                <input type="text" id="nova-esc-tel-adjunto" placeholder="(87) 9..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">E-mail Institucional</label>
+                                <input type="email" id="nova-esc-email-inst" placeholder="escola.inep@adm.educacao.pe.gov.br" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">E-mail Pessoal do Gestor</label>
+                                <input type="text" id="nova-esc-email-pessoal" placeholder="gestor@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 mt-4">
+                            <button onclick="fecharFormNovaEscola()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancelar</button>
+                            <button onclick="salvarNovaEscola()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Salvar Escola</button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Escolas -->
+                    <div id="lista-escolas-municipio" class="space-y-3"></div>
+                </div>
+
+                <!-- ABA B: ANEXO III & PRESTAÇÃO DE CONTAS DO MUNICÍPIO -->
+                <div id="conteudo-mun-documentos" class="hidden space-y-5">
+                    <div class="card-surface bg-white rounded-2xl border-2 border-amber-500/40 p-5 sm:p-6 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-amber-500/15 text-amber-700">Documento Obrigatório do Município</span>
+                                <h3 class="text-lg font-extrabold text-slate-900 mt-1">Anexo III — Relatório Consolidado Municipal</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Envie o Anexo III assinado referente ao transporte escolar deste município (PDF ou Imagem).</p>
+                            </div>
+                            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shadow-sm transition">
+                                <span>📤 Anexar Anexo III</span>
+                                <input type="file" accept=".pdf,image/*" class="hidden" onchange="anexarDocumentoMunicipio(event, 'anexo3')">
+                            </label>
+                        </div>
+                        <div id="box-anexo3-municipio" class="mt-4 pt-4 border-t border-slate-100"></div>
+                    </div>
+
+                    <div class="card-surface bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                        <div>
+                            <h4 class="font-bold text-base text-slate-900">Outros Documentos, Ofícios & Prestação Mensal</h4>
+                            <p class="text-xs text-slate-500">Informe o título/mês de referência e anexe termos de adesão, planos de trabalho, planilhas de KM ou ofícios.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Descrição / Título do Documento</label>
+                                <input type="text" id="titulo-doc-municipio" placeholder="Ex: Ofício nº 14/2026 - Planilha de Rotas Rurais..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                            </div>
+                            <label class="cursor-pointer text-center px-4 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold transition">
+                                📤 Selecionar Arquivo & Anexar
+                                <input type="file" accept=".pdf,image/*,.xlsx,.xls,.doc,.docx" class="hidden" onchange="anexarDocumentoMunicipio(event, 'outros')">
+                            </label>
+                        </div>
+                        <div id="lista-docs-municipio" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- ABA C: PREFEITURA & SECRETARIA -->
+                <div id="conteudo-mun-gestao" class="hidden card-surface bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-lg text-slate-900">Dados da Prefeitura e Secretaria Municipal de Educação</h3>
+                        <button onclick="salvarDadosGestaoMunicipio()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                            💾 Salvar Dados da Prefeitura
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Prefeito(a)</label>
+                            <input type="text" id="mun-prefeito" onchange="salvarDadosGestaoMunicipio()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Secretário(a) de Educação</label>
+                            <input type="text" id="mun-secretario" onchange="salvarDadosGestaoMunicipio()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Coordenador(a) Transporte Municipal</label>
+                            <input type="text" id="mun-coord-transporte" onchange="salvarDadosGestaoMunicipio()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Telefone / WhatsApp</label>
+                            <input type="text" id="mun-telefone" onchange="salvarDadosGestaoMunicipio()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">E-mail Oficial</label>
+                            <input type="email" id="mun-email" onchange="salvarDadosGestaoMunicipio()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Situação do Convênio / PETE</label>
+                            <select id="mun-status-convenio" onchange="salvarDadosGestaoMunicipio()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                                <option value="Regular / Ativo">Regular / Ativo</option>
+                                <option value="Em Análise / Pendência">Em Análise / Pendência</option>
+                                <option value="Aguardando Assinatura">Aguardando Assinatura</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Qtd. Estudantes Atendidos (Município)</label>
+                            <input type="number" id="mun-qtd-alunos" onchange="salvarDadosGestaoMunicipio()" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Qtd. Rotas / Veículos</label>
+                            <input type="text" id="mun-qtd-rotas" onchange="salvarDadosGestaoMunicipio()" placeholder="Ex: 12 rotas / 10 veículos" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Valor Repasse / Parcela</label>
+                            <input type="text" id="mun-valor-repasse" onchange="salvarDadosGestaoMunicipio()" placeholder="R$ 0,00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Observações Gerais do Município</label>
+                        <textarea id="mun-obs" rows="3" onchange="salvarDadosGestaoMunicipio()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="Anotações sobre rotas, repasses ou reuniões..."></textarea>
+                    </div>
+                </div>
+
+                <!-- ABA D: DEMANDAS E PENDÊNCIAS -->
+                <div id="conteudo-mun-demandas" class="hidden card-surface bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+                    <h3 class="font-extrabold text-lg text-slate-900">Demandas e Pendências do Município</h3>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="nova-demanda-texto" placeholder="Descreva a demanda ou pendência..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        <button onclick="adicionarDemandaMunicipio()" class="px-5 py-2.5 rounded-xl bg-blue-950 text-white text-xs font-bold hover:bg-blue-900">
+                            + Registrar Demanda
+                        </button>
+                    </div>
+                    <div id="lista-demandas-municipio" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- ==================== 3. VISÃO EJA CAMPO ==================== -->
+            <section id="visao-eja" class="hidden fade-in space-y-6">
+                <div class="card-surface bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="h-2 bg-gradient-to-r from-amber-500 via-blue-900 to-blue-950"></div>
+                    <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700">Programa EJA Campo • GRE Sertão Central</span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Gestão de Motoristas e Prestação EJA Campo</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Clique em cada motorista para preencher dados (CPF, CNH, Placa, Rota, Escola, Telefone), anexar todos os documentos e unificar seus PDFs.</p>
+                        </div>
+                        <button onclick="irParaInicio()" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+                            ← Tela Inicial
+                        </button>
+                    </div>
+
+                    <!-- Sub-abas EJA Campo -->
+                    <div class="px-5 sm:px-6 border-t border-slate-100 flex flex-wrap gap-2 py-3 bg-slate-50/70">
+                        <button onclick="mudarAbaEja('motoristas')" id="tab-eja-motoristas" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-blue-950 text-white">
+                            🚐 Motoristas por Município (26)
+                        </button>
+                        <button onclick="mudarAbaEja('anexo2')" id="tab-eja-anexo2" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200">
+                            📋 Anexo II — Motoristas
+                        </button>
+                        <button onclick="mudarAbaEja('excluidos')" id="tab-eja-excluidos" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200">
+                            🚫 Motoristas Excluídos
+                        </button>
+                        <button onclick="mudarAbaEja('lembretes')" id="tab-eja-lembretes" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200">
+                            ⏰ Lembretes e Prazos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- EJA ABA 1: MOTORISTAS -->
+                <div id="conteudo-eja-motoristas" class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filtro-eja-municipio" onchange="renderizarMotoristasEja()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                <option value="TODOS">Todos os Municípios (26)</option>
+                                <option value="SALGUEIRO">Salgueiro (9)</option>
+                                <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte (8)</option>
+                                <option value="PARNAMIRIM">Parnamirim (6)</option>
+                                <option value="SERRITA">Serrita (2)</option>
+                                <option value="VERDEJANTE">Verdejante (1)</option>
+                                <option value="CEDRO">Cedro</option>
+                                <option value="MIRANDIBA">Mirandiba</option>
+                                <option value="TERRA NOVA">Terra Nova</option>
+                            </select>
+                            <input type="text" id="busca-eja-motorista" oninput="renderizarMotoristasEja()" placeholder="Buscar motorista, placa ou rota..." class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="expandirTodosMotoristas(true)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">
+                                ▼ Expandir Fichas
+                            </button>
+                            <button onclick="expandirTodosMotoristas(false)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">
+                                ▲ Minimizar Fichas
+                            </button>
+                            <button onclick="document.getElementById('box-novo-motorista').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+                                + Novo Motorista
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form Novo Motorista -->
+                    <div id="box-novo-motorista" class="hidden card-surface bg-white rounded-2xl border-2 border-emerald-500/40 p-5 shadow-md space-y-3">
+                        <h4 class="font-bold text-sm text-emerald-700">➕ Cadastrar Novo Motorista EJA Campo</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nome Completo *</label>
+                                <input type="text" id="novo-mot-nome" placeholder="Nome completo do motorista" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Município *</label>
+                                <select id="novo-mot-mun" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+                                    <option value="SALGUEIRO">SALGUEIRO</option>
+                                    <option value="SÃO JOSÉ DO BELMONTE">SÃO JOSÉ DO BELMONTE</option>
+                                    <option value="PARNAMIRIM">PARNAMIRIM</option>
+                                    <option value="SERRITA">SERRITA</option>
+                                    <option value="VERDEJANTE">VERDEJANTE</option>
+                                    <option value="CEDRO">CEDRO</option>
+                                    <option value="MIRANDIBA">MIRANDIBA</option>
+                                    <option value="TERRA NOVA">TERRA NOVA</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Telefone / WhatsApp</label>
+                                <input type="text" id="novo-mot-tel" placeholder="(87) 9..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Placa do Veículo</label>
+                                <input type="text" id="novo-mot-placa" placeholder="ABC-1D23" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Escola / Polo Atendido</label>
+                                <input type="text" id="novo-mot-escola" placeholder="Nome da escola" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Rota / Comunidades</label>
+                                <input type="text" id="novo-mot-rota" placeholder="Ex: Sítio X -> Sede" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="document.getElementById('box-novo-motorista').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancelar</button>
+                            <button onclick="adicionarMotoristaEja()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Salvar Motorista</button>
+                        </div>
+                    </div>
+
+                    <div id="lista-motoristas-eja" class="space-y-3"></div>
+                </div>
+
+                <!-- EJA ABA 2: ANEXO II EJA -->
+                <div id="conteudo-eja-anexo2" class="hidden card-surface bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-lg text-slate-900">Anexo II — Controle e Atesto dos Motoristas EJA Campo</h3>
+                            <p class="text-xs text-slate-500">Controle mensal de dias letivos, KM/dia e upload do Anexo II de cada motorista.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="anexo2-mes-ref" onchange="salvarMesAnexo2(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                <option value="FEVEREIRO / 2026">FEVEREIRO / 2026</option>
+                                <option value="MARÇO / 2026">MARÇO / 2026</option>
+                                <option value="ABRIL / 2026">ABRIL / 2026</option>
+                                <option value="MAIO / 2026">MAIO / 2026</option>
+                                <option value="JUNHO / 2026">JUNHO / 2026</option>
+                                <option value="JULHO / 2026">JULHO / 2026</option>
+                                <option value="AGOSTO / 2026">AGOSTO / 2026</option>
+                                <option value="SETEMBRO / 2026">SETEMBRO / 2026</option>
+                                <option value="OUTUBRO / 2026">OUTUBRO / 2026</option>
+                                <option value="NOVEMBRO / 2026">NOVEMBRO / 2026</option>
+                                <option value="DEZEMBRO / 2026">DEZEMBRO / 2026</option>
+                            </select>
+                            <select id="filtro-anexo2-municipio" onchange="renderizarAnexo2Eja()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                <option value="TODOS">Todos os Municípios (26)</option>
+                                <option value="SALGUEIRO">Salgueiro (9)</option>
+                                <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte (8)</option>
+                                <option value="PARNAMIRIM">Parnamirim (6)</option>
+                                <option value="SERRITA">Serrita (2)</option>
+                                <option value="VERDEJANTE">Verdejante (1)</option>
+                            </select>
+                            <button onclick="imprimirRelatorioAnexo2()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm">
+                                🖨️ Imprimir Tabela Anexo II
+                            </button>
+                            <label class="cursor-pointer px-4 py-2 rounded-xl bg-blue-950 text-white text-xs font-bold">
+                                📤 Enviar Anexo II Consolidado
+                                <input type="file" accept=".pdf,image/*,.xlsx,.xls" class="hidden" onchange="anexarArquivoEjaGeral(event, 'anexo2')">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-blue-950 text-white uppercase text-[10px] tracking-wider">
+                                    <th class="p-3">Município</th>
+                                    <th class="p-3">Motorista</th>
+                                    <th class="p-3">Escola / Polo</th>
+                                    <th class="p-3">Turno</th>
+                                    <th class="p-3 w-20">Dias Let.</th>
+                                    <th class="p-3 w-24">KM / Dia</th>
+                                    <th class="p-3">Status Anexo II</th>
+                                    <th class="p-3 text-right">Upload Anexo II</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-anexo2-motoristas" class="divide-y divide-slate-200 bg-white"></tbody>
+                        </table>
+                    </div>
+                    <div id="lista-anexo2-eja" class="space-y-2"></div>
+                </div>
+
+                <!-- EJA ABA 3: EXCLUÍDOS -->
+                <div id="conteudo-eja-excluidos" class="hidden card-surface bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <h3 class="font-extrabold text-lg text-slate-900">Histórico de Motoristas Excluídos / Substituídos</h3>
+                    <div id="lista-excluidos-eja" class="space-y-2"></div>
+                </div>
+
+                <!-- EJA ABA 4: LEMBRETES -->
+                <div id="conteudo-eja-lembretes" class="hidden card-surface bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                    <h3 class="font-extrabold text-lg text-slate-900">Lembretes e Prazos do Transporte</h3>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="novo-lembrete-texto" placeholder="Ex: Enviar prestação de contas EJA até dia 05..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        <button onclick="adicionarLembreteEja()" class="px-5 py-2.5 rounded-xl bg-blue-950 text-white text-xs font-bold">+ Adicionar Lembrete</button>
+                    </div>
+                    <div id="lista-lembretes-eja" class="space-y-2"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé -->
+        <footer class="border-t border-slate-200/80 py-4 text-center text-xs text-slate-500">
+            GRE Sertão Central • Setor de Transporte Escolar • desenvolvido por <span class="font-bold text-slate-700">Ronaldo Paz</span>
+        </footer>
+    </div>
+
+    <!-- ==================== LÓGICA PRINCIPAL DO SISTEMA ==================== -->
+    <script>
+        const MUNICIPIOS_LISTA = [
+            "CEDRO",
+            "MIRANDIBA",
+            "PARNAMIRIM",
+            "SALGUEIRO",
+            "SÃO JOSÉ DO BELMONTE",
+            "SERRITA",
+            "TERRA NOVA",
+            "VERDEJANTE"
+        ];
+
+        const ESCOLAS_INICIAIS = {
+            "CEDRO": [
+                { id: "esc-26009315", inep: "26009315", nome: "EREM MANOEL JOAQUIM LEITE", gestor: "MARIA ADRIANA LEITE VIDAL", telGestor: "(87) 99955-7386", adjunto: "SIMONE MOISES NOGUEIRA", telAdjunto: "(87) 99810-7561", emailInst: "escola.26009315@adm.educacao.pe.gov.br", emailPessoal: "adrianavidalcedro@yahoo.com.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26009323", inep: "26009323", nome: "EREFEM VALDICLEWTSON DA SILVA", gestor: "JOSICLEIDE LEITE PAULO", telGestor: "(87) 99183-4059", adjunto: "FRANCISCA VIEIRA DE FIGUEIREDO", telAdjunto: "(87) 98177-7405", emailInst: "escola.26009323@adm.educacao.pe.gov.br", emailPessoal: "josicleidepaulo@hotmail.com / franciscavieirafigueiredo@hotmail.com", pcd: "NAO", anexos: {} }
+            ],
+            "MIRANDIBA": [
+                { id: "esc-26009390", inep: "26009390", nome: "EREM FRANCISCO PIRES", gestor: "CARLOS ANTÔNIO DE OLIVEIRA", telGestor: "(87) 99903-9061", adjunto: "GILVANEIDE ANDRADE E SILVA", telAdjunto: "(87) 99612-1417", emailInst: "escola.26009390@adm.educacao.pe.gov.br", emailPessoal: "carlos.adoliveira40@professor.educacao.pe.gov.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26009617", inep: "26009617", nome: "ESCOLA FRANCISCO A. DE CARVALHO", gestor: "FÁTIMA ADRIANA SOBREIRA HONORATO", telGestor: "(87) 98831-7706", adjunto: "LUCICLEIDE CÍCERA DE LIMA PAZ", telAdjunto: "(87) 98871-2075", emailInst: "escola.26009617@adm.educacao.pe.gov.br", emailPessoal: "adrianaa10.honorato@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26010100", inep: "26010100", nome: "EREM ANDRE NUNES", gestor: "KLEUBY IRISMAR PEREIRA DE SOUZA", telGestor: "(81) 99739-2044", adjunto: "MARIA EDILMA LOPES NUNES", telAdjunto: "(87) 99810-8939", emailInst: "escola.26010100@adm.educacao.pe.gov.br", emailPessoal: "kleu.pereira@gmail.com / kleusouza@yahoo.com.br / dilmain44@hotmail.com", pcd: "NAO", anexos: {} }
+            ],
+            "PARNAMIRIM": [
+                { id: "esc-26010151", inep: "26010151", nome: "EREM ODORICO MELO", gestor: "JEANNE MOREIRA SARAIVA ARAUJO", telGestor: "(87) 99988-3596", adjunto: "LÚCIA ANA DE BARROS", telAdjunto: "(87) 99809-4961", emailInst: "escola.26010151@adm.educacao.pe.gov.br", emailPessoal: "jeanne.msaraujo@adm.educacao.pe.gov.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26010607", inep: "26010607", nome: "ESCOLA EUCLIDES DA CUNHA", gestor: "MAURICIO LAMARTINE GOMES FREIRE", telGestor: "(87) 99817-0035", adjunto: "SOCORRO JACKELINY DE CARVALHO", telAdjunto: "(87) 99623-2310", emailInst: "escola.26010607@adm.educacao.pe.gov.br", emailPessoal: "mauriciolgf@yahoo.com.br", pcd: "NAO", anexos: {} }
+            ],
+            "SALGUEIRO": [
+                { id: "esc-26179606", inep: "26179606", nome: "EREM SALGUEIRO", gestor: "ELRICA DAYANE DE OLIVEIRA BARROS E SÁ", telGestor: "(87) 98847-2564", adjunto: "ANTÔNIO PEDRO DOS SANTOS", telAdjunto: "(87) 98838-1230", emailInst: "escola.26179606@adm.educacao.pe.gov.br", emailPessoal: "elrica.sa@adm.educacao.pe.gov.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26011018", inep: "26011018", nome: "EREF PROF M. DA CONCEIÇÃO C. SAMPAIO", gestor: "MARINÊS ALVES GONDIM DO NASCIMENTO", telGestor: "(87) 98822-7846", adjunto: "MARILENE ALVES DE OLIVEIRA LIMA", telAdjunto: "(87) 98832-8385", emailInst: "escola.26011018@adm.educacao.pe.gov.br", emailPessoal: "marines.gondim@hotmail.com / jackson.godavid@adm.educacao.pe.gov.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26011050", inep: "26011050", nome: "ESCOLA ANTÔNIO VIEIRA", gestor: "HUMBERTO HONORATO DOS ANJOS", telGestor: "(87) 98129-9737", adjunto: "MARIA FERREIRA DA SILVA", telAdjunto: "(87) 98814-1860", emailInst: "escola.26011050@adm.educacao.pe.gov.br", emailPessoal: "humbertohonorato@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26011069", inep: "26011069", nome: "EREM AURA SAMPAIO P. MUNIZ", gestor: "ANA CÉLIA MARTINS MACEDO", telGestor: "(87) 98865-3125", adjunto: "MÉRCIA DUSTINA DUARTE SANTOS CARVALHO", telAdjunto: "(87) 98804-0970", emailInst: "escola.26011069@adm.educacao.pe.gov.br", emailPessoal: "ana.cmmacedo@adm.educacao.pe.gov.br / merciaduarte05@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26011344", inep: "26011344", nome: "ETE URBANO GOMES", gestor: "ALEXANDRA DA CRUZ RIBEIRO BEZERRA", telGestor: "(87) 98878-6350", adjunto: "MARIA LEYD DAYANNA SAMPAIO PEREIRA", telAdjunto: "(87) 98109-5229", emailInst: "escola.26011344@adm.educacao.pe.gov.br", emailPessoal: "alexandraribeiro82@yahoo.com.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26011352", inep: "26011352", nome: "EREFEM PROF MAURINA RODRIGUES", gestor: "NERI DA SILVA XAVIER", telGestor: "(87) 98839-7975", adjunto: "RIZONEIA LIMA FALCÃO", telAdjunto: "(87) 98821-4900", emailInst: "escola.26011352@adm.educacao.pe.gov.br", emailPessoal: "neri.xavier03@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26011611", inep: "26011611", nome: "EREM CARLOS PENA FILHO", gestor: "JANEZILDA DO NASCIMENTO LUCIANO", telGestor: "(87) 99109-7077", adjunto: "RENILDA MARIA DA SILVA CRUZ COELHO", telAdjunto: "(87) 98837-8300", emailInst: "escola.26011611@adm.educacao.pe.gov.br", emailPessoal: "janenluci@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26011654", inep: "26011654", nome: "EREF JOSE VITORINO DE BARROS", gestor: "ERNANDO ALVES DE CARVALHO FILHO", telGestor: "(87) 98826-3203", adjunto: "JOANCELMO COELHO NETO", telAdjunto: "(87) 98832-2793", emailInst: "escola.26011654@adm.educacao.pe.gov.br", emailPessoal: "ernando.salgueiro@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26133790", inep: "26133790", nome: "ESCOLA MARIA B. MARINS DE BRITO", gestor: "MARIA DO CARMO VIEIRA DE OLIVEIRA", telGestor: "(87) 98836-6632", adjunto: "CRISTIANA LIMA LEITE", telAdjunto: "(87) 99123-2788", emailInst: "escola.26133790@adm.educacao.pe.gov.br", emailPessoal: "maria.droliveira@adm.educacao.pe.gov.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26011663", inep: "26011663", nome: "ESCOLA PROFESSOR MANOEL LEITE", gestor: "ALEXSANDRA FERREIRA ALVES SANTOS", telGestor: "(87) 98842-4887", adjunto: "MARGARETHE DE BARROS ALENCAR LUZ", telAdjunto: "(87) 98130-4996", emailInst: "escola.26011663@adm.educacao.pe.gov.br", emailPessoal: "alexsandra.ferreira10@yahoo.com / margarethealuz@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26175509", inep: "26175509", nome: "ESCOLA QUILOMBOLA ROSA DORALINA", gestor: "CELCIA MARCELINA DE OLIVEIRA", telGestor: "(87) 98108-1283", adjunto: "MARIA MARCELINA DE OLIVEIRA", telAdjunto: "(87) 98155-4392", emailInst: "escola.26175509@adm.educacao.pe.gov.br", emailPessoal: "celciacrioula@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26012081", inep: "26012081", nome: "EREFEM AGRICOLA DE UMÃS", gestor: "LAIANE GOMES TORRES FERREIRA", telGestor: "(87) 98152-9557", adjunto: "MARIA EUGÊNIA GONÇALVES RAMOS CAVALCANTE", telAdjunto: "(87) 98159-7096", emailInst: "escola.26012081@adm.educacao.pe.gov.br", emailPessoal: "torreslaiane@gmail.com", pcd: "NAO", anexos: {} }
+            ],
+            "SÃO JOSÉ DO BELMONTE": [
+                { id: "esc-26012359", inep: "26012359", nome: "EREM WALMY CAMPOS BEZERRA", gestor: "ALTEMAR MATIAS", telGestor: "(87) 99623-8893", adjunto: "FÁBIO DE CARVALHO CALLOU", telAdjunto: "(87) 9999-7721", emailInst: "escola.26012359@adm.educacao.pe.gov.br", emailPessoal: "altemarmatias@adm.educacao.pe.gov.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26013185", inep: "26013185", nome: "EREFEM PROFESSOR M. DE QUEIROZ", gestor: "GILVANI MARIA DA CRUZ FEITOSA", telGestor: "(87) 99623-6048", adjunto: "ERIZETE RODRIGUES DE SOUZA PEREIRA", telAdjunto: "(87) 99907-2747", emailInst: "escola.26013185@adm.educacao.pe.gov.br", emailPessoal: "gilvani.mdfeitosa@adm.educacao.pe.gov.br", pcd: "NAO", anexos: {} },
+                { id: "esc-26013436", inep: "26013436", nome: "EREFEM NAPOLEÃO ARAUJO", gestor: "CILENE MARIA PEREIRA VALÕES", telGestor: "(87) 99184-2169", adjunto: "MARIA DE FÁTIMA DO NASCIMENTO", telAdjunto: "(87) 99172-6496", emailInst: "escola.26013436@adm.educacao.pe.gov.br", emailPessoal: "cilene_valoes@hotmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26185113", inep: "26185113", nome: "ETE PEDRO LEÃO LEAL", gestor: "ANTÔNIO CARLOS DE MAGALHÃES", telGestor: "(87) 99988-2342", adjunto: "JOSECARLOS EMANUEL MAGALHÃES MARINS", telAdjunto: "(87) 99212-8405", emailInst: "escola.26185113@adm.educacao.pe.gov.br", emailPessoal: "antonio.cmagalhaes@adm.educacao.pe.gov.br", pcd: "NAO", anexos: {} }
+            ],
+            "SERRITA": [
+                { id: "esc-26013452", inep: "26013452", nome: "EREM DESEMBARGADOR JOÃO PAES", gestor: "MARISALVA MARIA DE OLIVEIRA PEREIRA", telGestor: "(87) 98111-9170", adjunto: "MARIA APARECIDA PEREIRA DE OLIVEIRA", telAdjunto: "(87) 99914-0717", emailInst: "escola.26013452@adm.educacao.pe.gov.br", emailPessoal: "marisalvaoliveira@gmail.com", pcd: "NAO", anexos: {} },
+                { id: "esc-26195429", inep: "26195429", nome: "ESCOLA MIGUEL ARRAES", gestor: "GILVANHA MARIA BEZERRA DOS SANTOS SÁ", telGestor: "(87) 8112-4493", adjunto: "-", telAdjunto: "-", emailInst: "escola.26195429@adm.educacao.pe.gov.br", emailPessoal: "gilvanhamb@hotmail.com", pcd: "NAO", anexos: {} }
+            ],
+            "TERRA NOVA": [
+                { id: "esc-26038536", inep: "26038536", nome: "EREM GUMERCINDO CABRAL", gestor: "FRANCIDALVA MARIA DE CARVALHO XAVIER FERREIRA", telGestor: "(87) 99111-2501", adjunto: "JOSÉ LUAN DE CARVALHO ANDRADE", telAdjunto: "(87) 99139-1369", emailInst: "escola.26038536@adm.educacao.pe.gov.br", emailPessoal: "francidalvaxavierf@gmail.com / luancarvalhotn@gmail.com", pcd: "NAO", anexos: {} }
+            ],
+            "VERDEJANTE": [
+                { id: "esc-26014190", inep: "26014190", nome: "EREM ANISIO VERAS", gestor: "IVONEIDE DE SÁ SILVA LEANDRO", telGestor: "(87) 98134-6206", adjunto: "CLEOMÁRCIA CARVALHO FERREIRA", telAdjunto: "(87) 99901-5612", emailInst: "escola.26014190@adm.educacao.pe.gov.br", emailPessoal: "neideleandro1967@gmail.com", pcd: "NAO", anexos: {} }
+            ]
+        };
+
+        // Lista oficial completa dos 26 motoristas do EJA Campo conforme planilha
+        const MOTORISTAS_EJA_OFICIAIS = [
+            { id: "mot-01", municipio: "SALGUEIRO", nome: "TANCREDO GONÇALVES PEREIRA" },
+            { id: "mot-02", municipio: "SALGUEIRO", nome: "INÁCIO NUNES DO NASCIMENTO" },
+            { id: "mot-03", municipio: "SALGUEIRO", nome: "FABIANO JOSÉ DA SILVA SOUZA" },
+            { id: "mot-04", municipio: "SALGUEIRO", nome: "LUIZ SOBRINHO LEITE" },
+            { id: "mot-05", municipio: "SALGUEIRO", nome: "JOSÉ DE BARROS JUNIO" },
+            { id: "mot-06", municipio: "SALGUEIRO", nome: "VALMIR JOÃO DA SILVA" },
+            { id: "mot-07", municipio: "SALGUEIRO", nome: "ANTONIO CARLOS DE GOMES BARROS" },
+            { id: "mot-08", municipio: "SALGUEIRO", nome: "ARNALDO CARVALHO DE BARROS" },
+            { id: "mot-09", municipio: "SÃO JOSÉ DO BELMONTE", nome: "GENEILDO FRANCISCO GONDIM" },
+            { id: "mot-10", municipio: "SÃO JOSÉ DO BELMONTE", nome: "FRANCISCO DE ASSIS DOS SANTOS" },
+            { id: "mot-11", municipio: "SÃO JOSÉ DO BELMONTE", nome: "JOSIVAN IRINEU DE SOUZA" },
+            { id: "mot-12", municipio: "SÃO JOSÉ DO BELMONTE", nome: "RONILDO FERREIRA BEZERRA" },
+            { id: "mot-13", municipio: "SÃO JOSÉ DO BELMONTE", nome: "EVELTON DE CASTRO SILVA" },
+            { id: "mot-14", municipio: "SÃO JOSÉ DO BELMONTE", nome: "DIONE CLEIDE DOS ANJOS" },
+            { id: "mot-15", municipio: "SÃO JOSÉ DO BELMONTE", nome: "MACIEL JOSÉ LOPES DE SÁ" },
+            { id: "mot-16", municipio: "SÃO JOSÉ DO BELMONTE", nome: "CASSIO JOSÉ ANDRADE SANTOS" },
+            { id: "mot-17", municipio: "VERDEJANTE", nome: "FREDSON ALEXANDRE BEZERRA" },
+            { id: "mot-18", municipio: "PARNAMIRIM", nome: "JOSÉ ORLANDO GOMES DE CARVALHO" },
+            { id: "mot-19", municipio: "PARNAMIRIM", nome: "BRUNO FRANÇA DE ALMEIDA" },
+            { id: "mot-20", municipio: "PARNAMIRIM", nome: "PEDRO ANTÔNIO DOS SANTOS" },
+            { id: "mot-21", municipio: "PARNAMIRIM", nome: "OSVALDO REGINALDO SINDOU" },
+            { id: "mot-22", municipio: "PARNAMIRIM", nome: "ROMILDO AGRA DA SILVA" },
+            { id: "mot-23", municipio: "PARNAMIRIM", nome: "HELDER RANIERE MUNIZ CLEMENTINO" },
+            { id: "mot-24", municipio: "SALGUEIRO", nome: "ALTEMAR BASTOS DO NASCIMENTO" },
+            { id: "mot-25", municipio: "SERRITA", nome: "ANTONIO JOSIEUDO DE SOUZA" },
+            { id: "mot-26", municipio: "SERRITA", nome: "JOSÉ BEZERRA DA SILVA" }
+        ].map(m => ({
+            ...m,
+            // 1 - Dados do Motorista
+            mei: "",
+            cnh: "",
+            categoriaCnh: "",
+            rg: "",
+            orgaoExpedidor: "",
+            telefone: "",
+            cpf: "",
+            endereco: "",
+            cidadeUf: `${m.municipio} - PE`,
+            // 2 - Dados do Veículo
+            tipoVeiculo: "",
+            marca: "",
+            modelo: "",
+            anoFabricacao: "",
+            placa: "",
+            crlv: "",
+            crlvDataExp: "",
+            capacidadeLotacao: "",
+            proprietarioVeiculo: m.nome,
+            // 3 - Dados da Turma, Roteiro e Financeiro
+            escolaCertificadora: "",
+            anexoEscola: "",
+            codigoInep: "",
+            cidadeTurma: m.municipio,
+            turma: "",
+            eixo: "",
+            demandaMovimentoSocial: "NÃO",
+            qualMovimentoSocial: "",
+            numEstudantes: "",
+            kmIdaVolta: "",
+            origem: "",
+            destino: "",
+            horarioInicio: "",
+            horarioTermino: "",
+            percursoLocalidades: "",
+            tiposEstrada: [],
+            qtdViagensDia: "1",
+            valorKm: "",
+            valorUnitarioViagem: "",
+            valorTotal67Dias: "",
+            obs: "",
+            // Controles do sistema
+            escola: "",
+            rota: "",
+            turno: "Noite",
+            diasLetivos: "20",
+            kmDia: "",
+            statusAnexo2: "Pendente",
+            anexo2Arquivo: null,
+            status: "Pendente",
+            anexos: {},
+            docs: []
+        }));
+
+        function criarBancoPadrao() {
+            const municipios = {};
+            MUNICIPIOS_LISTA.forEach(nome => {
+                municipios[nome] = {
+                    prefeito: "",
+                    secretario: "",
+                    coordTransporte: "",
+                    telefone: "",
+                    email: "",
+                    statusConvenio: "Regular / Ativo",
+                    qtdAlunos: "",
+                    qtdRotas: "",
+                    valorRepasse: "",
+                    obs: "",
+                    anexo3: null,
+                    documentos: [],
+                    demandas: [],
+                    escolas: JSON.parse(JSON.stringify(ESCOLAS_INICIAIS[nome] || []))
+                };
+            });
+            return {
+                versaoMotoristas: "v5_planilha_oficial_26",
+                municipios,
+                eja: {
+                    motoristas: JSON.parse(JSON.stringify(MOTORISTAS_EJA_OFICIAIS)),
+                    anexo2: [],
+                    excluidos: [],
+                    lembretes: [
+                        { id: "lem-1", texto: "Conferir Anexo III de todos os 8 municípios da GRE Sertão Central", concluido: false },
+                        { id: "lem-2", texto: "Validar Anexo I e II consolidados das escolas estaduais", concluido: false }
+                    ]
+                }
+            };
+        }
+
+        let bancoDados = criarBancoPadrao();
+        let municipioAtual = null;
+        let escolasExpandidas = {};
+        let motoristasExpandidos = {};
+        let temaAtual = "dia";
+
+        window._obterDadosLocaisParaNuvem = () => bancoDados;
+        window._aplicarDadosNuvem = (dadosRemotos) => {
+            if (!dadosRemotos || !dadosRemotos.municipios) return;
+            bancoDados = dadosRemotos;
+            MUNICIPIOS_LISTA.forEach(m => {
+                if (!bancoDados.municipios[m]) {
+                    bancoDados.municipios[m] = criarBancoPadrao().municipios[m];
+                }
+                if (!Array.isArray(bancoDados.municipios[m].escolas)) {
+                    bancoDados.municipios[m].escolas = JSON.parse(JSON.stringify(ESCOLAS_INICIAIS[m] || []));
+                }
+            });
+            if (!bancoDados.eja || bancoDados.versaoMotoristas !== "v5_planilha_oficial_26") {
+                bancoDados.versaoMotoristas = "v5_planilha_oficial_26";
+                if (!bancoDados.eja) bancoDados.eja = criarBancoPadrao().eja;
+                bancoDados.eja.motoristas = JSON.parse(JSON.stringify(MOTORISTAS_EJA_OFICIAIS));
+            }
+            atualizarTelaAtiva();
+        };
+
+        function persistirAlteracoes() {
+            if (typeof window._salvarNaNuvem === "function") {
+                window._salvarNaNuvem(bancoDados);
+            }
+        }
+
+        function mostrarToast(msg, icone = "✅") {
+            const box = document.getElementById("toast-box");
+            document.getElementById("toast-msg").textContent = msg;
+            document.getElementById("toast-icon").textContent = icone;
+            box.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+        }
+
+        // ==================== TEMA DIA / NOITE ====================
+        function alternarTema() {
+            temaAtual = temaAtual === "dia" ? "noite" : "dia";
+            document.body.classList.remove("tema-dia", "tema-noite");
+            document.body.classList.add(`tema-${temaAtual}`);
+            document.getElementById("icone-tema").textContent = temaAtual === "dia" ? "🌙" : "☀️";
+            document.getElementById("texto-tema").textContent = temaAtual === "dia" ? "Perfil Noite" : "Perfil Dia";
+        }
+
+        function abrirModalAndroid() {
+            document.getElementById("modal-android").classList.remove("hidden");
+        }
+        function fecharModalAndroid() {
+            document.getElementById("modal-android").classList.add("hidden");
+        }
+
+        let _acaoConfirm = null;
+        function abrirConfirm(titulo, texto, callback) {
+            document.getElementById("confirm-titulo").textContent = titulo;
+            document.getElementById("confirm-texto").textContent = texto;
+            _acaoConfirm = callback;
+            document.getElementById("modal-confirm").classList.remove("hidden");
+        }
+        function fecharConfirm() {
+            document.getElementById("modal-confirm").classList.add("hidden");
+            _acaoConfirm = null;
+        }
+        document.getElementById("confirm-btn-ok").addEventListener("click", () => {
+            if (typeof _acaoConfirm === "function") _acaoConfirm();
+            fecharConfirm();
+        });
+
+        // ==================== LOGIN ====================
+        function realizarLogin(e) {
+            e.preventDefault();
+            const usuario = document.getElementById("login-usuario").value;
+            const senha = document.getElementById("login-senha").value.trim();
+            if (!senha) {
+                document.getElementById("login-erro").classList.remove("hidden");
+                return;
+            }
+            document.getElementById("login-erro").classList.add("hidden");
+            document.getElementById("usuario-logado-nome").textContent = usuario;
+            document.getElementById("tela-login").classList.add("hidden");
+            document.getElementById("sistema-principal").classList.remove("hidden");
+            irParaInicio();
+            mostrarToast(`Bem-vindo(a), ${usuario}!`, "👋");
+        }
+
+        function sairSistema() {
+            document.getElementById("sistema-principal").classList.add("hidden");
+            document.getElementById("tela-login").classList.remove("hidden");
+        }
+
+        // ==================== NAVEGAÇÃO ====================
+        function irParaInicio() {
+            municipioAtual = null;
+            document.getElementById("visao-municipio").classList.add("hidden");
+            document.getElementById("visao-eja").classList.add("hidden");
+            document.getElementById("visao-inicio").classList.remove("hidden");
+            document.getElementById("btn-voltar-inicio").classList.add("hidden");
+            renderizarGradeInicio();
+        }
+
+        function atualizarTelaAtiva() {
+            if (!document.getElementById("visao-inicio").classList.contains("hidden")) {
+                renderizarGradeInicio();
+            } else if (!document.getElementById("visao-municipio").classList.contains("hidden") && municipioAtual) {
+                renderizarMunicipio(municipioAtual);
+            } else if (!document.getElementById("visao-eja").classList.contains("hidden")) {
+                renderizarMotoristasEja();
+                renderizarAnexo2Eja();
+                renderizarExcluidosEja();
+                renderizarLembretesEja();
+            }
+        }
+
+        function renderizarGradeInicio() {
+            const grade = document.getElementById("grade-inicio");
+            if (!grade) return;
+
+            const cardsMunicipios = MUNICIPIOS_LISTA.map(nome => {
+                const mun = bancoDados.municipios[nome] || { escolas: [], demandas: [] };
+                const qtdEscolas = (mun.escolas || []).length;
+                const temAnexo3 = Boolean(mun.anexo3);
+                const pendencias = (mun.demandas || []).filter(d => !d.resolvida).length;
+
+                return `
+                    <div onclick="abrirMunicipio('${nome}')" class="card-surface cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-blue-900 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-950 text-amber-400">Município</span>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${temAnexo3 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                    ${temAnexo3 ? '✅ Anexo III OK' : '⏳ Anexo III Pendente'}
+                                </span>
+                            </div>
+                            <h3 class="font-black text-lg text-slate-900 group-hover:text-blue-900 transition">${nome}</h3>
+                            <p class="text-xs text-slate-500 mt-1">${qtdEscolas} ${qtdEscolas === 1 ? 'Escola Estadual' : 'Escolas Estaduais'} • ${pendencias} pendência(s)</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-bold text-blue-950">
+                            <span>Gerenciar Município & Escolas</span>
+                            <span class="group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const qtdMotoristas = (bancoDados.eja?.motoristas || []).length;
+            const cardsEspeciais = `
+                <div onclick="abrirEjaCampo()" class="cursor-pointer bg-gradient-to-br from-blue-950 to-slate-900 text-white rounded-2xl border border-amber-500/40 p-5 shadow-md hover:shadow-lg transition-all flex flex-col justify-between gap-4 group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-amber-500 text-slate-950">Programa Estadual</span>
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-white/10 text-amber-300">${qtdMotoristas} Motoristas</span>
+                        </div>
+                        <h3 class="font-black text-lg text-white">🚐 EJA CAMPO</h3>
+                        <p class="text-xs text-slate-300 mt-1">Cadastro Anexo 2 dos motoristas, uploads individuais, Anexo II mensal e unificador de PDFs.</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs font-bold text-amber-400">
+                        <span>Acessar Painel EJA Campo</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </div>
+
+                <a href="https://transcolar.educacao.pe.gov.br" target="_blank" rel="noopener noreferrer" class="card-surface bg-white rounded-2xl border border-slate-200 hover:border-emerald-600 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-emerald-100 text-emerald-800">Portal Oficial SEE-PE</span>
+                            <span class="text-sm">🌐</span>
+                        </div>
+                        <h3 class="font-black text-lg text-slate-900">TRANSCOLAR PE</h3>
+                        <p class="text-xs text-slate-500 mt-1">Acesso direto ao sistema estadual de monitoramento, rotas e prestação de contas do transporte escolar.</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-bold text-emerald-700">
+                        <span>Abrir Portal Transcolar</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+
+                <a href="https://www.siepe.educacao.pe.gov.br" target="_blank" rel="noopener noreferrer" class="card-surface bg-white rounded-2xl border border-slate-200 hover:border-sky-600 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-sky-100 text-sky-800">Sistema Educacional</span>
+                            <span class="text-sm">🎓</span>
+                        </div>
+                        <h3 class="font-black text-lg text-slate-900">SIEPE</h3>
+                        <p class="text-xs text-slate-500 mt-1">Sistema de Informações da Educação de Pernambuco — consulta de matrículas, turmas e estudantes transportados.</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-bold text-sky-700">
+                        <span>Abrir Portal SIEPE</span>
+                        <span>↗</span>
+                    </div>
+                </a>
+            `;
+
+            grade.innerHTML = cardsMunicipios + cardsEspeciais;
+        }
+
+        // ==================== MÓDULO MUNICÍPIO & ESCOLAS ====================
+        function abrirMunicipio(nome) {
+            municipioAtual = nome;
+            document.getElementById("visao-inicio").classList.add("hidden");
+            document.getElementById("visao-eja").classList.add("hidden");
+            document.getElementById("visao-municipio").classList.remove("hidden");
+            document.getElementById("btn-voltar-inicio").classList.remove("hidden");
+            mudarAbaMunicipio("escolas");
+            renderizarMunicipio(nome);
+        }
+
+        function mudarAbaMunicipio(aba) {
+            ["escolas", "documentos", "gestao", "demandas"].forEach(id => {
+                const btn = document.getElementById(`tab-mun-${id}`);
+                const painel = document.getElementById(`conteudo-mun-${id}`);
+                if (id === aba) {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition bg-blue-950 text-white shadow-sm";
+                    painel.classList.remove("hidden");
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+                    painel.classList.add("hidden");
+                }
+            });
+        }
+
+        function renderizarMunicipio(nome) {
+            const mun = bancoDados.municipios[nome];
+            if (!mun) return;
+            document.getElementById("mun-titulo").textContent = nome;
+            document.getElementById("mun-badge-escolas").textContent = `${mun.escolas.length} ${mun.escolas.length === 1 ? 'Escola Estadual' : 'Escolas Estaduais'}`;
+
+            document.getElementById("mun-prefeito").value = mun.prefeito || "";
+            document.getElementById("mun-secretario").value = mun.secretario || "";
+            document.getElementById("mun-coord-transporte").value = mun.coordTransporte || "";
+            document.getElementById("mun-telefone").value = mun.telefone || "";
+            document.getElementById("mun-email").value = mun.email || "";
+            document.getElementById("mun-status-convenio").value = mun.statusConvenio || "Regular / Ativo";
+            document.getElementById("mun-qtd-alunos").value = mun.qtdAlunos || "";
+            document.getElementById("mun-qtd-rotas").value = mun.qtdRotas || "";
+            document.getElementById("mun-valor-repasse").value = mun.valorRepasse || "";
+            document.getElementById("mun-obs").value = mun.obs || "";
+
+            renderizarEscolasDoMunicipio();
+            renderizarDocumentosMunicipio();
+            renderizarDemandasMunicipio();
+        }
+
+        function alternarExpandirEscola(id) {
+            escolasExpandidas[id] = !escolasExpandidas[id];
+            renderizarEscolasDoMunicipio();
+        }
+
+        function expandirTodasEscolas(abrir) {
+            const mun = bancoDados.municipios[municipioAtual];
+            if (!mun) return;
+            (mun.escolas || []).forEach(esc => {
+                escolasExpandidas[esc.id] = abrir;
+            });
+            renderizarEscolasDoMunicipio();
+        }
+
+        function renderizarEscolasDoMunicipio() {
+            const mun = bancoDados.municipios[municipioAtual];
+            const lista = document.getElementById("lista-escolas-municipio");
+            if (!mun || !lista) return;
+
+            const tiposAnexos = [
+                { key: "anexo1", label: "Anexo I" },
+                { key: "anexo1Cons", label: "Anexo I Consolidado" },
+                { key: "anexo2", label: "Anexo II" },
+                { key: "anexo2Cons", label: "Anexo II Consolidado" }
+            ];
+
+            lista.innerHTML = (mun.escolas || []).map((esc, idx) => {
+                const aberta = Boolean(escolasExpandidas[esc.id]);
+                const anexos = esc.anexos || {};
+                const qtdAnexos = Object.keys(anexos).filter(k => anexos[k]).length;
+                const isPcd = esc.pcd === "SIM";
+
+                return `
+                    <div class="card-surface bg-white rounded-2xl border ${aberta ? 'border-blue-900 shadow-md' : 'border-slate-200 shadow-sm'} overflow-hidden transition-all">
+                        <div onclick="alternarExpandirEscola('${esc.id}')" class="cursor-pointer p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+                            <div class="flex items-start sm:items-center gap-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-950 text-amber-400 text-[11px] font-extrabold shrink-0">INEP ${esc.inep}</span>
+                                <div>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${esc.nome}</h4>
+                                    <p class="text-xs text-slate-500">Gestor(a): <strong class="text-slate-700">${esc.gestor || 'Não informado'}</strong> • ${esc.telGestor || ''}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 self-end sm:self-center">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${qtdAnexos > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                    📎 ${qtdAnexos} Anexo(s)
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isPcd ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}">
+                                    PCD: ${isPcd ? 'SIM' : 'NÃO'}
+                                </span>
+                                <button type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                                    ${aberta ? '▲ Minimizar' : '▼ Expandir'}
+                                </button>
+                            </div>
+                        </div>
+
+                        ${aberta ? `
+                        <div class="p-5 border-t border-slate-100 bg-slate-50/40 space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Gestor(a)</label>
+                                    <input type="text" value="${esc.gestor || ''}" onchange="atualizarCampoEscola(${idx}, 'gestor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Telefone Gestor(a)</label>
+                                    <input type="text" value="${esc.telGestor || ''}" onchange="atualizarCampoEscola(${idx}, 'telGestor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Assistente / Adjunto(a)</label>
+                                    <input type="text" value="${esc.adjunto || ''}" onchange="atualizarCampoEscola(${idx}, 'adjunto', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Telefone Assistente / Adjunto(a)</label>
+                                    <input type="text" value="${esc.telAdjunto || ''}" onchange="atualizarCampoEscola(${idx}, 'telAdjunto', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">E-mail Institucional</label>
+                                    <input type="text" value="${esc.emailInst || ''}" onchange="atualizarCampoEscola(${idx}, 'emailInst', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">E-mail Pessoal do Gestor</label>
+                                    <input type="text" value="${esc.emailPessoal || ''}" onchange="atualizarCampoEscola(${idx}, 'emailPessoal', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                </div>
+                            </div>
+
+                            <div>
+                                <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5">Documentação da Escola (Anexos I e II)</h5>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    ${tiposAnexos.map(t => {
+                                        const arq = anexos[t.key];
+                                        return `
+                                            <div class="card-subsurface p-3 rounded-xl border ${arq ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2">
+                                                <div>
+                                                    <span class="text-xs font-bold text-slate-800 block">${t.label}</span>
+                                                    <span class="text-[11px] ${arq ? 'text-emerald-700 font-semibold' : 'text-slate-400'} block truncate mt-0.5">
+                                                        ${arq ? `📄 ${arq.nome}` : 'Nenhum arquivo enviado'}
+                                                    </span>
+                                                </div>
+                                                <div class="flex items-center gap-1.5 pt-1">
+                                                    <label class="flex-1 cursor-pointer text-center px-2.5 py-1.5 rounded-lg bg-blue-950 hover:bg-blue-900 text-white text-[11px] font-bold transition">
+                                                        ${arq ? 'Substituir' : '📤 Upload'}
+                                                        <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadAnexoEscola(event, ${idx}, '${t.key}')">
+                                                    </label>
+                                                    ${arq && arq.dataUrl ? `
+                                                        <a href="${arq.dataUrl}" download="${arq.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold" title="Baixar arquivo">⬇</a>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <div class="card-subsurface p-4 rounded-xl border ${isPcd ? 'border-purple-300 bg-purple-50/40' : 'border-slate-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-slate-800">Possui estudante PCD nesta escola?</label>
+                                        <p class="text-[11px] text-slate-500">Se marcar <strong>Sim</strong>, o campo para envio do <strong>Anexo X</strong> será habilitado.</p>
+                                    </div>
+                                    <select onchange="alterarPcdEscola(${idx}, this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold">
+                                        <option value="NAO" ${!isPcd ? 'selected' : ''}>NÃO</option>
+                                        <option value="SIM" ${isPcd ? 'selected' : ''}>SIM</option>
+                                    </select>
+                                </div>
+
+                                ${isPcd ? `
+                                    <div class="flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-purple-300">
+                                        <div class="text-xs">
+                                            <span class="font-extrabold text-purple-800 block">Anexo X (Estudante PCD)</span>
+                                            <span class="text-[11px] text-slate-500">${anexos.anexoX ? `📄 ${anexos.anexoX.nome}` : 'Obrigatório enviar Anexo X'}</span>
+                                        </div>
+                                        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">
+                                            📤 ${anexos.anexoX ? 'Trocar' : 'Inserir Anexo X'}
+                                            <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadAnexoEscola(event, ${idx}, 'anexoX')">
+                                        </label>
+                                        ${anexos.anexoX && anexos.anexoX.dataUrl ? `
+                                            <a href="${anexos.anexoX.dataUrl}" download="${anexos.anexoX.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⬇</a>
+                                        ` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function abrirFormNovaEscola() {
+            document.getElementById("box-nova-escola").classList.remove("hidden");
+        }
+        function fecharFormNovaEscola() {
+            document.getElementById("box-nova-escola").classList.add("hidden");
+        }
+
+        function salvarNovaEscola() {
+            const nome = document.getElementById("nova-esc-nome").value.trim().toUpperCase();
+            const inep = document.getElementById("nova-esc-inep").value.trim();
+            if (!nome || !inep) {
+                mostrarToast("Preencha pelo menos o Nome da Escola e o Código INEP.", "⚠️");
+                return;
+            }
+            const novaEscola = {
+                id: "esc-" + Date.now(),
+                inep,
+                nome,
+                gestor: document.getElementById("nova-esc-gestor").value.trim().toUpperCase(),
+                telGestor: document.getElementById("nova-esc-tel-gestor").value.trim(),
+                adjunto: document.getElementById("nova-esc-adjunto").value.trim().toUpperCase(),
+                telAdjunto: document.getElementById("nova-esc-tel-adjunto").value.trim(),
+                emailInst: document.getElementById("nova-esc-email-inst").value.trim(),
+                emailPessoal: document.getElementById("nova-esc-email-pessoal").value.trim(),
+                pcd: "NAO",
+                anexos: {}
+            };
+            bancoDados.municipios[municipioAtual].escolas.push(novaEscola);
+            escolasExpandidas[novaEscola.id] = true;
+            ["nova-esc-nome", "nova-esc-inep", "nova-esc-gestor", "nova-esc-tel-gestor", "nova-esc-adjunto", "nova-esc-tel-adjunto", "nova-esc-email-inst", "nova-esc-email-pessoal"].forEach(id => {
+                document.getElementById(id).value = "";
+            });
+            fecharFormNovaEscola();
+            persistirAlteracoes();
+            renderizarMunicipio(municipioAtual);
+            mostrarToast("Nova escola estadual adicionada com sucesso!");
+        }
+
+        function atualizarCampoEscola(idx, campo, valor) {
+            bancoDados.municipios[municipioAtual].escolas[idx][campo] = valor;
+            persistirAlteracoes();
+            mostrarToast("Dados da escola salvos!");
+        }
+
+        function alterarPcdEscola(idx, valor) {
+            bancoDados.municipios[municipioAtual].escolas[idx].pcd = valor;
+            persistirAlteracoes();
+            renderizarEscolasDoMunicipio();
+            mostrarToast(valor === "SIM" ? "PCD marcado como SIM — Anexo X habilitado!" : "PCD atualizado.");
+        }
+
+        function lerArquivoParaNuvem(file, callback) {
+            if (!file) return;
+            if (file.size > 700 * 1024) {
+                callback({ nome: file.name, dataUrl: null, dataEnvio: new Date().toLocaleDateString("pt-BR") });
+                mostrarToast("Arquivo registrado (acima de 700KB fica salvo apenas o registro).", "📎");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                callback({ nome: file.name, dataUrl: reader.result, dataEnvio: new Date().toLocaleDateString("pt-BR") });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function uploadAnexoEscola(event, idx, tipoAnexo) {
+            const file = event.target.files[0];
+            lerArquivoParaNuvem(file, (objArquivo) => {
+                if (!bancoDados.municipios[municipioAtual].escolas[idx].anexos) {
+                    bancoDados.municipios[municipioAtual].escolas[idx].anexos = {};
+                }
+                bancoDados.municipios[municipioAtual].escolas[idx].anexos[tipoAnexo] = objArquivo;
+                persistirAlteracoes();
+                renderizarEscolasDoMunicipio();
+                mostrarToast(`${file.name} anexado à escola!`);
+            });
+        }
+
+        // ==================== DOCUMENTOS & ANEXO III DO MUNICÍPIO ====================
+        function anexarDocumentoMunicipio(event, tipo) {
+            const file = event.target.files[0];
+            const tituloCustom = document.getElementById("titulo-doc-municipio")?.value.trim();
+            lerArquivoParaNuvem(file, (objArquivo) => {
+                const mun = bancoDados.municipios[municipioAtual];
+                if (tipo === "anexo3") {
+                    mun.anexo3 = objArquivo;
+                } else {
+                    if (!mun.documentos) mun.documentos = [];
+                    mun.documentos.unshift({
+                        id: "doc-" + Date.now(),
+                        titulo: tituloCustom || objArquivo.nome,
+                        ...objArquivo
+                    });
+                    if (document.getElementById("titulo-doc-municipio")) {
+                        document.getElementById("titulo-doc-municipio").value = "";
+                    }
+                }
+                persistirAlteracoes();
+                renderizarDocumentosMunicipio();
+                mostrarToast(tipo === "anexo3" ? "Anexo III do município enviado!" : "Documento adicionado!");
+            });
+        }
+
+        function renderizarDocumentosMunicipio() {
+            const mun = bancoDados.municipios[municipioAtual];
+            const boxA3 = document.getElementById("box-anexo3-municipio");
+            if (mun.anexo3) {
+                boxA3.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xl">✅</span>
+                            <div>
+                                <p class="text-xs font-extrabold text-emerald-900">${mun.anexo3.nome}</p>
+                                <p class="text-[11px] text-emerald-700">Enviado em ${mun.anexo3.dataEnvio}</p>
+                            </div>
+                        </div>
+                        ${mun.anexo3.dataUrl ? `<a href="${mun.anexo3.dataUrl}" download="${mun.anexo3.nome}" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⬇ Baixar Anexo III</a>` : ''}
+                    </div>
+                `;
+            } else {
+                boxA3.innerHTML = `<p class="text-xs text-amber-700 font-semibold">⚠️ Nenhum Anexo III anexado para ${municipioAtual} até o momento.</p>`;
+            }
+
+            const listaDocs = document.getElementById("lista-docs-municipio");
+            const docs = mun.documentos || [];
+            if (docs.length === 0) {
+                listaDocs.innerHTML = `<p class="text-xs text-slate-400">Nenhum documento adicional registrado.</p>`;
+            } else {
+                listaDocs.innerHTML = docs.map(d => `
+                    <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-800">📄 ${d.titulo || d.nome}</p>
+                            <p class="text-[11px] text-slate-500">Arquivo: ${d.nome} • Enviado em ${d.dataEnvio}</p>
+                        </div>
+                        ${d.dataUrl ? `<a href="${d.dataUrl}" download="${d.nome}" class="px-3 py-1.5 rounded-lg bg-blue-950 text-white text-xs font-bold">⬇ Baixar</a>` : ''}
+                    </div>
+                `).join("");
+            }
+        }
+
+        function salvarDadosGestaoMunicipio() {
+            const mun = bancoDados.municipios[municipioAtual];
+            mun.prefeito = document.getElementById("mun-prefeito").value;
+            mun.secretario = document.getElementById("mun-secretario").value;
+            mun.coordTransporte = document.getElementById("mun-coord-transporte").value;
+            mun.telefone = document.getElementById("mun-telefone").value;
+            mun.email = document.getElementById("mun-email").value;
+            mun.statusConvenio = document.getElementById("mun-status-convenio").value;
+            mun.qtdAlunos = document.getElementById("mun-qtd-alunos").value;
+            mun.qtdRotas = document.getElementById("mun-qtd-rotas").value;
+            mun.valorRepasse = document.getElementById("mun-valor-repasse").value;
+            mun.obs = document.getElementById("mun-obs").value;
+            persistirAlteracoes();
+            mostrarToast("Dados da prefeitura salvos!");
+        }
+
+        function adicionarDemandaMunicipio() {
+            const input = document.getElementById("nova-demanda-texto");
+            const texto = input.value.trim();
+            if (!texto) return;
+            bancoDados.municipios[municipioAtual].demandas.unshift({
+                id: "dem-" + Date.now(),
+                texto,
+                data: new Date().toLocaleDateString("pt-BR"),
+                resolvida: false
+            });
+            input.value = "";
+            persistirAlteracoes();
+            renderizarDemandasMunicipio();
+            mostrarToast("Demanda registrada!");
+        }
+
+        function toggleDemandaMunicipio(id) {
+            const dem = bancoDados.municipios[municipioAtual].demandas.find(d => d.id === id);
+            if (dem) dem.resolvida = !dem.resolvida;
+            persistirAlteracoes();
+            renderizarDemandasMunicipio();
+        }
+
+        function renderizarDemandasMunicipio() {
+            const demandas = bancoDados.municipios[municipioAtual].demandas || [];
+            const lista = document.getElementById("lista-demandas-municipio");
+            if (demandas.length === 0) {
+                lista.innerHTML = `<p class="text-xs text-slate-400">Nenhuma demanda pendente neste município.</p>`;
+                return;
+            }
+            lista.innerHTML = demandas.map(d => `
+                <div onclick="toggleDemandaMunicipio('${d.id}')" class="cursor-pointer p-3.5 rounded-xl border ${d.resolvida ? 'border-emerald-200 bg-emerald-50/50 line-through text-slate-400' : 'border-slate-200 bg-white text-slate-800'} flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 text-xs font-semibold">
+                        <span>${d.resolvida ? '✅' : '⏳'}</span>
+                        <span>${d.texto}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400 shrink-0">${d.data}</span>
+                </div>
+            `).join("");
+        }
+
+        // ==================== MÓDULO EJA CAMPO ====================
+        function abrirEjaCampo() {
+            municipioAtual = null;
+            document.getElementById("visao-inicio").classList.add("hidden");
+            document.getElementById("visao-municipio").classList.add("hidden");
+            document.getElementById("visao-eja").classList.remove("hidden");
+            document.getElementById("btn-voltar-inicio").classList.remove("hidden");
+            mudarAbaEja("motoristas");
+            renderizarMotoristasEja();
+            renderizarAnexo2Eja();
+            renderizarExcluidosEja();
+            renderizarLembretesEja();
+        }
+
+        function mudarAbaEja(aba) {
+            ["motoristas", "anexo2", "excluidos", "lembretes"].forEach(id => {
+                const btn = document.getElementById(`tab-eja-${id}`);
+                const painel = document.getElementById(`conteudo-eja-${id}`);
+                if (!btn || !painel) return;
+                if (id === aba) {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition bg-blue-950 text-white";
+                    painel.classList.remove("hidden");
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200";
+                    painel.classList.add("hidden");
+                }
+            });
+        }
+
+        function alternarExpandirMotorista(id) {
+            motoristasExpandidos[id] = !motoristasExpandidos[id];
+            renderizarMotoristasEja();
+        }
+
+        function expandirTodosMotoristas(abrir) {
+            (bancoDados.eja.motoristas || []).forEach(m => {
+                motoristasExpandidos[m.id] = abrir;
+            });
+            renderizarMotoristasEja();
+        }
+
+        function renderizarMotoristasEja() {
+            const filtroMun = document.getElementById("filtro-eja-municipio").value;
+            const busca = document.getElementById("busca-eja-motorista").value.trim().toUpperCase();
+            const lista = document.getElementById("lista-motoristas-eja");
+
+            const filtrados = (bancoDados.eja.motoristas || []).filter(m => {
+                const okMun = filtroMun === "TODOS" || m.municipio === filtroMun;
+                const okBusca = !busca ||
+                    m.nome.toUpperCase().includes(busca) ||
+                    (m.placa || "").toUpperCase().includes(busca) ||
+                    (m.rota || "").toUpperCase().includes(busca) ||
+                    (m.escolaCertificadora || m.escola || "").toUpperCase().includes(busca);
+                return okMun && okBusca;
+            });
+
+            if (filtrados.length === 0) {
+                lista.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">Nenhum motorista encontrado para este filtro.</div>`;
+                return;
+            }
+
+            const slotsDocsMotorista = [
+                { key: "anexo1", label: "Anexo I" },
+                { key: "anexo2", label: "Anexo II" },
+                { key: "anexo3", label: "Anexo III" },
+                { key: "anexo8", label: "Anexo VIII" },
+                { key: "cnh", label: "CNH do Motorista" },
+                { key: "crlv", label: "Documento Veículo (CRLV)" },
+                { key: "rg", label: "RG" },
+                { key: "comprovanteResidencia", label: "Comprovante de Residência" },
+                { key: "fotosVeiculo", label: "Fotos do Veículo" },
+                { key: "cursoCondutor", label: "Curso de Condutor" },
+                { key: "fiscalizacaoRota", label: "Fiscalização de Rota" },
+                { key: "proposta", label: "Proposta" }
+            ];
+
+            const opcoesEstradas = ["asfalto", "terraplanagem", "barro", "vicinais", "outros"];
+
+            lista.innerHTML = filtrados.map(m => {
+                const aberto = Boolean(motoristasExpandidos[m.id]);
+                const pronto = m.status === "Documentação OK";
+                const anexos = m.anexos || {};
+                const qtdDocs = Object.keys(anexos).filter(k => anexos[k]).length + (m.docs || []).length;
+                const estradas = Array.isArray(m.tiposEstrada) ? m.tiposEstrada : [];
+
+                return `
+                    <div class="card-surface bg-white rounded-2xl border ${aberto ? 'border-blue-900 shadow-md' : 'border-slate-200 shadow-sm'} overflow-hidden transition-all">
+                        <div onclick="alternarExpandirMotorista('${m.id}')" class="cursor-pointer p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+                            <div class="flex items-start sm:items-center gap-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-950 text-amber-400 text-[11px] font-extrabold shrink-0">${m.municipio}</span>
+                                <div>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${m.nome}</h4>
+                                    <p class="text-xs text-slate-500">
+                                        ${m.placa ? `Placa: <strong class="text-slate-700">${m.placa}</strong> • ` : ''}
+                                        ${(m.escolaCertificadora || m.escola) ? `Escola: <strong class="text-slate-700">${m.escolaCertificadora || m.escola}</strong> • ` : ''}
+                                        ${m.telefone || 'Clique para abrir a Ficha Cadastral Anexo 2 e Uploads'}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 self-end sm:self-center" onclick="event.stopPropagation()">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${qtdDocs > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                    📎 ${qtdDocs} Doc(s)
+                                </span>
+                                <select onchange="alterarStatusMotorista('${m.id}', this.value)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${pronto ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-amber-50 border-amber-300 text-amber-800'}">
+                                    <option value="Pendente" ${!pronto ? 'selected' : ''}>⏳ Pendente</option>
+                                    <option value="Documentação OK" ${pronto ? 'selected' : ''}>✅ Documentação OK</option>
+                                </select>
+                                <button type="button" onclick="alternarExpandirMotorista('${m.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                                    ${aberto ? '▲ Minimizar' : '▼ Ficha Cadastral & Uploads'}
+                                </button>
+                            </div>
+                        </div>
+
+                        ${aberto ? `
+                        <div class="p-5 border-t border-slate-100 bg-slate-50/40 space-y-6">
+                            <!-- Cabeçalho da Ficha Oficial Anexo 2 -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                                <div>
+                                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-950 text-amber-400">ANEXO 2 — FORMULÁRIO DE CADASTRO DE MOTORISTA</span>
+                                    <h5 class="font-extrabold text-sm text-slate-900 mt-1">Transporte Escolar do Campo • Preenchimento Cadastral Completo</h5>
+                                </div>
+                                <button type="button" onclick="imprimirFichaCadastroAnexo2('${m.id}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm">
+                                    🖨️ Imprimir Anexo 2 (Ficha Oficial)
+                                </button>
+                            </div>
+
+                            <!-- 1 - DADOS DO MOTORISTA -->
+                            <div class="card-subsurface bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                                <h6 class="text-xs font-black uppercase tracking-wider text-blue-950 border-b border-slate-100 pb-2">1 – DADOS DO MOTORISTA</h6>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo do Motorista</label>
+                                        <input type="text" value="${m.nome || ''}" onchange="atualizarCampoMotorista('${m.id}', 'nome', this.value.toUpperCase())" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">MEI nº</label>
+                                        <input type="text" value="${m.mei || ''}" onchange="atualizarCampoMotorista('${m.id}', 'mei', this.value)" placeholder="00.000.000/0001-00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CPF nº</label>
+                                        <input type="text" value="${m.cpf || ''}" onchange="atualizarCampoMotorista('${m.id}', 'cpf', this.value)" placeholder="000.000.000-00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CNH nº</label>
+                                        <input type="text" value="${m.cnh || ''}" onchange="atualizarCampoMotorista('${m.id}', 'cnh', this.value)" placeholder="Nº Registro CNH" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Categoria CNH</label>
+                                        <input type="text" value="${m.categoriaCnh || ''}" onchange="atualizarCampoMotorista('${m.id}', 'categoriaCnh', this.value.toUpperCase())" placeholder="Ex: D / E" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">RG nº</label>
+                                        <input type="text" value="${m.rg || ''}" onchange="atualizarCampoMotorista('${m.id}', 'rg', this.value)" placeholder="Nº RG" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Órgão Expedidor</label>
+                                        <input type="text" value="${m.orgaoExpedidor || ''}" onchange="atualizarCampoMotorista('${m.id}', 'orgaoExpedidor', this.value.toUpperCase())" placeholder="Ex: SDS/PE" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Telefones</label>
+                                        <input type="text" value="${m.telefone || ''}" onchange="atualizarCampoMotorista('${m.id}', 'telefone', this.value)" placeholder="(87) 9..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Endereço Completo</label>
+                                        <input type="text" value="${m.endereco || ''}" onchange="atualizarCampoMotorista('${m.id}', 'endereco', this.value)" placeholder="Rua / Sítio / Número / Bairro" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Cidade / UF</label>
+                                        <input type="text" value="${m.cidadeUf || (m.municipio + ' - PE')}" onchange="atualizarCampoMotorista('${m.id}', 'cidadeUf', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2 - DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR -->
+                            <div class="card-subsurface bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                                <h6 class="text-xs font-black uppercase tracking-wider text-blue-950 border-b border-slate-100 pb-2">2 – DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR</h6>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tipo de Veículo</label>
+                                        <input type="text" value="${m.tipoVeiculo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'tipoVeiculo', this.value)" placeholder="Ex: Van / Micro-ônibus / Ônibus" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Marca</label>
+                                        <input type="text" value="${m.marca || ''}" onchange="atualizarCampoMotorista('${m.id}', 'marca', this.value)" placeholder="Ex: Fiat / VW / Mercedes" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Modelo</label>
+                                        <input type="text" value="${m.modelo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'modelo', this.value)" placeholder="Ex: Ducato / Kombi / Sprinter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Ano de Fabricação</label>
+                                        <input type="text" value="${m.anoFabricacao || ''}" onchange="atualizarCampoMotorista('${m.id}', 'anoFabricacao', this.value)" placeholder="Ex: 2018" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Placa</label>
+                                        <input type="text" value="${m.placa || ''}" onchange="atualizarCampoMotorista('${m.id}', 'placa', this.value.toUpperCase())" placeholder="ABC-1D23" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CRLV nº</label>
+                                        <input type="text" value="${m.crlv || ''}" onchange="atualizarCampoMotorista('${m.id}', 'crlv', this.value)" placeholder="Nº do CRLV" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Data da Exp. (CRLV)</label>
+                                        <input type="text" value="${m.crlvDataExp || ''}" onchange="atualizarCampoMotorista('${m.id}', 'crlvDataExp', this.value)" placeholder="DD/MM/AAAA" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Capacidade Máx. Lotação (Estudantes)</label>
+                                        <input type="number" value="${m.capacidadeLotacao || ''}" onchange="atualizarCampoMotorista('${m.id}', 'capacidadeLotacao', this.value)" placeholder="Sem contar o motorista" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div class="sm:col-span-2 lg:col-span-4">
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo do Proprietário do Veículo</label>
+                                        <input type="text" value="${m.proprietarioVeiculo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'proprietarioVeiculo', this.value.toUpperCase())" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3 - DADOS DA TURMA, ROTEIRO E FINANCEIRO -->
+                            <div class="card-subsurface bg-white p-4 rounded-xl border border-slate-200 space-y-4">
+                                <h6 class="text-xs font-black uppercase tracking-wider text-blue-950 border-b border-slate-100 pb-2">3 – DADOS DA TURMA, ROTEIRO E PAGAMENTO</h6>
+                                
+                                <!-- Descrição da Escola e Outros -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Escola Certificadora</label>
+                                        <input type="text" value="${m.escolaCertificadora || m.escola || ''}" onchange="atualizarCampoMotorista('${m.id}', 'escolaCertificadora', this.value); atualizarCampoMotorista('${m.id}', 'escola', this.value)" placeholder="Nome da Escola Certificadora" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Anexo (Extensão)</label>
+                                        <input type="text" value="${m.anexoEscola || ''}" onchange="atualizarCampoMotorista('${m.id}', 'anexoEscola', this.value)" placeholder="Nome do Anexo / Comunidade" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código MEC / INEP</label>
+                                        <input type="text" value="${m.codigoInep || ''}" onchange="atualizarCampoMotorista('${m.id}', 'codigoInep', this.value)" placeholder="260..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Cidade</label>
+                                        <input type="text" value="${m.cidadeTurma || m.municipio}" onchange="atualizarCampoMotorista('${m.id}', 'cidadeTurma', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Turma</label>
+                                        <input type="text" value="${m.turma || ''}" onchange="atualizarCampoMotorista('${m.id}', 'turma', this.value)" placeholder="Ex: Turma 01 - EJA Campo" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Eixo</label>
+                                        <input type="text" value="${m.eixo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'eixo', this.value)" placeholder="Ex: Eixo VI / VII" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <div class="w-28">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Mov. Social?</label>
+                                            <select onchange="atualizarCampoMotorista('${m.id}', 'demandaMovimentoSocial', this.value)" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                                <option value="NÃO" ${(m.demandaMovimentoSocial || 'NÃO') === 'NÃO' ? 'selected' : ''}>NÃO</option>
+                                                <option value="SIM" ${m.demandaMovimentoSocial === 'SIM' ? 'selected' : ''}>SIM</option>
+                                            </select>
+                                        </div>
+                                        <div class="flex-1">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Qual?</label>
+                                            <input type="text" value="${m.qualMovimentoSocial || ''}" onchange="atualizarCampoMotorista('${m.id}', 'qualMovimentoSocial', this.value)" placeholder="Se sim, qual?" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Roteiro - Percurso da Viagem -->
+                                <div class="pt-3 border-t border-slate-100 space-y-3">
+                                    <p class="text-[11px] font-extrabold uppercase text-slate-700">Roteiro – Percurso da Viagem</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nº Estudantes</label>
+                                            <input type="number" value="${m.numEstudantes || ''}" onchange="atualizarCampoMotorista('${m.id}', 'numEstudantes', this.value)" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Distância KM (Ida/Volta)</label>
+                                            <input type="text" value="${m.kmIdaVolta || m.kmDia || ''}" onchange="atualizarFinanceiroMotorista('${m.id}', 'kmIdaVolta', this.value)" placeholder="Ex: 60" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Origem</label>
+                                            <input type="text" value="${m.origem || ''}" onchange="atualizarCampoMotorista('${m.id}', 'origem', this.value)" placeholder="Ponto inicial" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Destino</label>
+                                            <input type="text" value="${m.destino || ''}" onchange="atualizarCampoMotorista('${m.id}', 'destino', this.value)" placeholder="Escola / Anexo" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Horário (Início)</label>
+                                            <input type="text" value="${m.horarioInicio || ''}" onchange="atualizarCampoMotorista('${m.id}', 'horarioInicio', this.value)" placeholder="Ex: 18:00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Horário (Término)</label>
+                                            <input type="text" value="${m.horarioTermino || ''}" onchange="atualizarCampoMotorista('${m.id}', 'horarioTermino', this.value)" placeholder="Ex: 22:30" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div class="sm:col-span-2 lg:col-span-6">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Percurso projetado (localidades, sítios, fazendas, engenho, distrito ou comunidades)</label>
+                                            <textarea rows="2" onchange="atualizarCampoMotorista('${m.id}', 'percursoLocalidades', this.value)" placeholder="Descreva todas as localidades, sítios e comunidades atendidas no trajeto..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">${m.percursoLocalidades || m.rota || ''}</textarea>
+                                        </div>
+                                        <div class="sm:col-span-2 lg:col-span-6">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1.5">Tipos de estradas que o veículo percorre:</label>
+                                            <div class="flex flex-wrap gap-3">
+                                                ${opcoesEstradas.map(tipo => `
+                                                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                                        <input type="checkbox" ${estradas.includes(tipo) ? 'checked' : ''} onchange="toggleEstradaMotorista('${m.id}', '${tipo}', this.checked)" class="rounded text-blue-950">
+                                                        <span class="capitalize">${tipo}</span>
+                                                    </label>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dados Financeiros para Pagamento -->
+                                <div class="pt-3 border-t border-slate-100 space-y-3">
+                                    <p class="text-[11px] font-extrabold uppercase text-slate-700">Dados Financeiros para Pagamento</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Qtd. Viagens por dia letivo</label>
+                                            <input type="number" value="${m.qtdViagensDia || '1'}" onchange="atualizarFinanceiroMotorista('${m.id}', 'qtdViagensDia', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Valor do Km em R$</label>
+                                            <input type="text" value="${m.valorKm || ''}" onchange="atualizarFinanceiroMotorista('${m.id}', 'valorKm', this.value)" placeholder="Ex: 4,50" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Valor Unitário Viagem/Dia (R$)</label>
+                                            <input type="text" value="${m.valorUnitarioViagem || ''}" onchange="atualizarCampoMotorista('${m.id}', 'valorUnitarioViagem', this.value)" placeholder="R$ 0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Valor Total Estimado (67 dias R$)</label>
+                                            <input type="text" value="${m.valorTotal67Dias || ''}" onchange="atualizarCampoMotorista('${m.id}', 'valorTotal67Dias', this.value)" placeholder="R$ 0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-emerald-700">
+                                        </div>
+                                        <div class="sm:col-span-2 lg:col-span-4">
+                                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Observações Importantes</label>
+                                            <textarea rows="2" onchange="atualizarCampoMotorista('${m.id}', 'obs', this.value)" placeholder="Observações adicionais do formulário Anexo 2..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">${m.obs || ''}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- UPLOADS DE DOCUMENTOS DO MOTORISTA -->
+                            <div>
+                                <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5">Documentos Individuais do Motorista (Uploads)</h5>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    ${slotsDocsMotorista.map(slot => {
+                                        const arq = anexos[slot.key];
+                                        return `
+                                            <div class="card-subsurface p-3 rounded-xl border ${arq ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} flex flex-col justify-between gap-2">
+                                                <div>
+                                                    <span class="text-xs font-bold text-slate-800 block">${slot.label}</span>
+                                                    <span class="text-[11px] ${arq ? 'text-emerald-700 font-semibold' : 'text-slate-400'} block truncate mt-0.5">
+                                                        ${arq ? `📄 ${arq.nome}` : 'Pendente de envio'}
+                                                    </span>
+                                                </div>
+                                                <div class="flex items-center gap-1.5 pt-1">
+                                                    <label class="flex-1 cursor-pointer text-center px-2.5 py-1.5 rounded-lg bg-blue-950 hover:bg-blue-900 text-white text-[11px] font-bold transition">
+                                                        ${arq ? 'Substituir' : '📤 Anexar'}
+                                                        <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadSlotMotorista(event, '${m.id}', '${slot.key}')">
+                                                    </label>
+                                                    ${arq && arq.dataUrl ? `
+                                                        <a href="${arq.dataUrl}" download="${arq.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold" title="Baixar">⬇</a>
+                                                    ` : ''}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <!-- UNIFICADOR DE PDFs POR MOTORISTA -->
+                            <div class="card-subsurface bg-white p-4 rounded-xl border border-amber-500/40 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <h6 class="text-xs font-black uppercase tracking-wider text-blue-950">📑 Unificar PDFs deste Motorista</h6>
+                                        <p class="text-[11px] text-slate-500">Junte todos os PDFs já anexados acima ou selecione arquivos PDF do computador para gerar um dossiê único de <strong>${m.nome}</strong>.</p>
+                                    </div>
+                                    <button type="button" onclick="unificarPdfsAnexadosMotorista('${m.id}')" class="px-3.5 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shrink-0">
+                                        📑 Unificar PDFs já Anexados na Ficha
+                                    </button>
+                                </div>
+                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-100">
+                                    <input type="file" id="input-unificar-mot-${m.id}" accept="application/pdf" multiple class="flex-1 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
+                                    <button type="button" onclick="unificarPdfsSelecionadosMotorista('${m.id}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">
+                                        📑 Unificar Arquivos Selecionados
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+                                        + Anexar Outro PDF Extra (${(m.docs || []).length})
+                                        <input type="file" accept=".pdf,image/*" class="hidden" onchange="anexarDocMotorista(event, '${m.id}')">
+                                    </label>
+                                    ${(m.docs || []).map(d => d.dataUrl ? `<a href="${d.dataUrl}" download="${d.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">⬇ ${d.nome}</a>` : `<span class="text-[11px] text-slate-500">📄 ${d.nome}</span>`).join('')}
+                                </div>
+                                <button onclick="excluirMotoristaEja('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 border border-rose-200 hover:bg-rose-50">
+                                    🚫 Mover p/ Excluídos
+                                </button>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function atualizarCampoMotorista(id, campo, valor) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            if (mot) mot[campo] = valor;
+            persistirAlteracoes();
+            mostrarToast("Ficha do motorista atualizada!");
+        }
+
+        function toggleEstradaMotorista(id, tipo, marcado) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            if (!mot) return;
+            if (!Array.isArray(mot.tiposEstrada)) mot.tiposEstrada = [];
+            if (marcado && !mot.tiposEstrada.includes(tipo)) {
+                mot.tiposEstrada.push(tipo);
+            } else if (!marcado) {
+                mot.tiposEstrada = mot.tiposEstrada.filter(t => t !== tipo);
+            }
+            persistirAlteracoes();
+        }
+
+        function atualizarFinanceiroMotorista(id, campo, valor) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            if (!mot) return;
+            mot[campo] = valor;
+            if (campo === "kmIdaVolta") mot.kmDia = valor;
+
+            const km = parseFloat(String(mot.kmIdaVolta || "").replace(",", "."));
+            const vKm = parseFloat(String(mot.valorKm || "").replace(",", "."));
+            const viagens = parseFloat(String(mot.qtdViagensDia || "1").replace(",", ".")) || 1;
+
+            if (!isNaN(km) && !isNaN(vKm)) {
+                const unitario = km * vKm * viagens;
+                const total67 = unitario * 67;
+                mot.valorUnitarioViagem = unitario.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                mot.valorTotal67Dias = total67.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                renderizarMotoristasEja();
+            }
+            persistirAlteracoes();
+            mostrarToast("Valores calculados e salvos!");
+        }
+
+        function imprimirFichaCadastroAnexo2(id) {
+            const m = bancoDados.eja.motoristas.find(item => item.id === id);
+            if (!m) return;
+            const estradas = Array.isArray(m.tiposEstrada) ? m.tiposEstrada : [];
+            const chk = (t) => estradas.includes(t) ? "( X )" : "(   )";
+            const win = window.open("", "_blank");
+            if (!win) {
+                mostrarToast("Permita pop-ups no navegador para imprimir a ficha.", "⚠️");
+                return;
+            }
+            win.document.write(`
+                <html>
+                <head>
+                    <title>Anexo 2 - Cadastro Motorista - ${m.nome}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; font-size: 11px; color: #000; padding: 20px; line-height: 1.35; }
+                        .header { text-align: center; font-weight: bold; margin-bottom: 10px; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+                        td, th { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
+                        .sec-title { background: #e2e8f0; font-weight: bold; padding: 5px 7px; border: 1px solid #000; border-bottom: none; margin-top: 8px; }
+                        .assinaturas { margin-top: 35px; display: flex; justify-content: space-between; text-align: center; gap: 15px; }
+                        .ass-box { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 10px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        SECRETARIA DE EDUCAÇÃO DO ESTADO - SEE<br>
+                        SUPERINTENDÊNCIA DE ORGANIZAÇÃO DA REDE ESCOLAR – SUORG / GERÊNCIA DE TRANSPORTE ESCOLAR - GTRAE<br>
+                        GERÊNCIA REGIONAL DE EDUCAÇÃO SERTÃO CENTRAL — ANEXO 2<br>
+                        <u>FORMULÁRIO DE CADASTRO DE MOTORISTA — TRANSPORTE ESCOLAR DO CAMPO</u>
+                    </div>
+
+                    <div class="sec-title">1 – DADOS DO MOTORISTA:</div>
+                    <table>
+                        <tr><td colspan="4"><strong>Nome Completo do Motorista:</strong> ${m.nome || ''}</td></tr>
+                        <tr><td colspan="4"><strong>MEI nº:</strong> ${m.mei || ''}</td></tr>
+                        <tr><td colspan="2"><strong>CNH nº:</strong> ${m.cnh || ''}</td><td colspan="2"><strong>Categoria:</strong> ${m.categoriaCnh || ''}</td></tr>
+                        <tr><td colspan="2"><strong>RG nº:</strong> ${m.rg || ''}</td><td colspan="2"><strong>Órgão Expedidor:</strong> ${m.orgaoExpedidor || ''}</td></tr>
+                        <tr><td colspan="2"><strong>Telefones:</strong> ${m.telefone || ''}</td><td colspan="2"><strong>CPF nº:</strong> ${m.cpf || ''}</td></tr>
+                        <tr><td colspan="4"><strong>Endereço completo:</strong> ${m.endereco || ''}</td></tr>
+                        <tr><td colspan="4"><strong>Cidade/UF:</strong> ${m.cidadeUf || (m.municipio + ' - PE')}</td></tr>
+                    </table>
+
+                    <div class="sec-title">2 – DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR:</div>
+                    <table>
+                        <tr><td colspan="4"><strong>Tipo de Veículo:</strong> ${m.tipoVeiculo || ''}</td></tr>
+                        <tr><td colspan="2"><strong>Marca:</strong> ${m.marca || ''}</td><td colspan="2"><strong>Modelo:</strong> ${m.modelo || ''}</td></tr>
+                        <tr><td colspan="2"><strong>Ano de Fabricação:</strong> ${m.anoFabricacao || ''}</td><td colspan="2"><strong>Placa:</strong> ${m.placa || ''}</td></tr>
+                        <tr><td colspan="2"><strong>* CRLV nº:</strong> ${m.crlv || ''}</td><td colspan="2"><strong>Data da Exp.:</strong> ${m.crlvDataExp || ''}</td></tr>
+                        <tr><td colspan="4"><strong>** Capacidade Máxima de Lotação de estudantes:</strong> ${m.capacidadeLotacao || ''}</td></tr>
+                        <tr><td colspan="4"><strong>Nome Completo do Proprietário do Veículo:</strong> ${m.proprietarioVeiculo || ''}</td></tr>
+                    </table>
+
+                    <div class="sec-title">3 – DADOS DA TURMA:</div>
+                    <table>
+                        <tr><td colspan="4"><strong>DESCRIÇÃO DA ESCOLA E OUTROS</strong></td></tr>
+                        <tr>
+                            <td colspan="4">
+                                <strong>Escola Certificadora:</strong> ${m.escolaCertificadora || m.escola || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Anexo:</strong> ${m.anexoEscola || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Código MEC/INEP:</strong> ${m.codigoInep || ''}<br>
+                                <strong>Cidade:</strong> ${m.cidadeTurma || m.municipio} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Turma:</strong> ${m.turma || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Eixo:</strong> ${m.eixo || ''}<br>
+                                <strong>Demanda de Movimento Social:</strong> SIM (${m.demandaMovimentoSocial === 'SIM' ? ' X ' : '   '}) &nbsp; NÃO (${m.demandaMovimentoSocial !== 'SIM' ? ' X ' : '   '}) &nbsp;&nbsp;
+                                <strong>Qual?</strong> ${m.qualMovimentoSocial || ''}
+                            </td>
+                        </tr>
+                        <tr><td colspan="4"><strong>ROTEIRO – PERCURSO DA VIAGEM</strong></td></tr>
+                        <tr>
+                            <td colspan="4">
+                                <strong>Número de Estudantes Transportados:</strong> ${m.numEstudantes || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Distância Percorrida em KM (Ida e Volta):</strong> ${m.kmIdaVolta || ''}<br>
+                                <strong>Origem:</strong> ${m.origem || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Destino:</strong> ${m.destino || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Horário (início):</strong> ${m.horarioInicio || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Horário (término):</strong> ${m.horarioTermino || ''}<br>
+                                <strong>Percurso projetado (localidades, sítios, fazendas, engenho, distrito ou comunidades):</strong><br>
+                                ${m.percursoLocalidades || m.rota || ''}<br><br>
+                                <strong>Tipos de estradas que o veículo percorre:</strong>
+                                ${chk('asfalto')} asfalto; ${chk('terraplanagem')} terraplanagem; ${chk('barro')} barro; ${chk('vicinais')} vicinais; ou ${chk('outros')} outros.
+                            </td>
+                        </tr>
+                        <tr><td colspan="4"><strong>DADOS FINANCEIROS PARA PAGAMENTO</strong></td></tr>
+                        <tr><td colspan="2"><strong>Quantidade de Viagens por dia letivo:</strong></td><td colspan="2">${m.qtdViagensDia || ''}</td></tr>
+                        <tr><td colspan="2"><strong>Valor do Km em R$:</strong></td><td colspan="2">${m.valorKm || ''}</td></tr>
+                        <tr><td colspan="2"><strong>Valor Unitário de cada viagem por dia em R$:</strong></td><td colspan="2">${m.valorUnitarioViagem || ''}</td></tr>
+                        <tr><td colspan="2"><strong>Valor Total Estimado das Viagens para 67 dias letivos em R$:</strong></td><td colspan="2">${m.valorTotal67Dias || ''}</td></tr>
+                        <tr><td colspan="4"><strong>OBSERVAÇÕES IMPORTANTES:</strong><br>${m.obs || ''}</td></tr>
+                    </table>
+
+                    <p style="font-size: 9.5px; text-align: justify;">
+                        Declaro estar ciente de minhas responsabilidades legais, em especial no que se refere ao cumprimento das normas de trânsito para o Transporte Escolar, bem como sobre os valores a serem pagos após a execução do serviço. Também declaro que tenho ciência que os custos com combustível e manutenção do veículo são de minha inteira responsabilidade, assim como que sobre valor bruto de cada parcela incidirá os descontos legais de impostos.
+                    </p>
+                    <p style="text-align: right; margin-top: 15px;">${m.municipio} - PE, _____ de ______________ de 2026.</p>
+
+                    <div class="assinaturas">
+                        <div class="ass-box">Assinatura do Motorista</div>
+                        <div class="ass-box">Gerente da Regional / Matrícula</div>
+                        <div class="ass-box">Coordenador(a) do Transporte / Matrícula</div>
+                    </div>
+                    <script>window.onload = () => window.print();<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
+        }
+
+        function renderizarAnexo2Eja() {
+            const mesSelect = document.getElementById("anexo2-mes-ref");
+            if (mesSelect && bancoDados.eja.mesReferenciaAnexo2) {
+                mesSelect.value = bancoDados.eja.mesReferenciaAnexo2;
+            }
+            const filtroMun = document.getElementById("filtro-anexo2-municipio")?.value || "TODOS";
+            const tbody = document.getElementById("tabela-anexo2-motoristas");
+            if (tbody) {
+                const filtrados = (bancoDados.eja.motoristas || []).filter(m => filtroMun === "TODOS" || m.municipio === filtroMun);
+                tbody.innerHTML = filtrados.map(m => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 font-bold text-blue-950">${m.municipio}</td>
+                        <td class="p-2.5 font-extrabold text-slate-900">${m.nome}</td>
+                        <td class="p-2.5"><input type="text" value="${m.escolaCertificadora || m.escola || ''}" onchange="atualizarCampoMotorista('${m.id}', 'escola', this.value)" placeholder="Escola..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
+                        <td class="p-2.5">
+                            <select onchange="atualizarCampoMotorista('${m.id}', 'turno', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                                <option value="Noite" ${(m.turno || 'Noite') === 'Noite' ? 'selected' : ''}>Noite</option>
+                                <option value="Manhã" ${m.turno === 'Manhã' ? 'selected' : ''}>Manhã</option>
+                                <option value="Tarde" ${m.turno === 'Tarde' ? 'selected' : ''}>Tarde</option>
+                                <option value="Integral" ${m.turno === 'Integral' ? 'selected' : ''}>Integral</option>
+                            </select>
+                        </td>
+                        <td class="p-2.5"><input type="number" value="${m.diasLetivos || '20'}" onchange="atualizarCampoMotorista('${m.id}', 'diasLetivos', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
+                        <td class="p-2.5"><input type="text" value="${m.kmIdaVolta || m.kmDia || ''}" onchange="atualizarCampoMotorista('${m.id}', 'kmDia', this.value)" placeholder="KM" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
+                        <td class="p-2.5">
+                            <select onchange="atualizarCampoMotorista('${m.id}', 'statusAnexo2', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold ${m.statusAnexo2 === 'Assinado OK' ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50'}">
+                                <option value="Pendente" ${m.statusAnexo2 !== 'Assinado OK' ? 'selected' : ''}>⏳ Pendente</option>
+                                <option value="Assinado OK" ${m.statusAnexo2 === 'Assinado OK' ? 'selected' : ''}>✅ Assinado OK</option>
+                            </select>
+                        </td>
+                        <td class="p-2.5 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-blue-950 text-white text-[11px] font-bold">
+                                    ${m.anexo2Arquivo ? 'Trocar' : '📤 Anexar'}
+                                    <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadAnexo2Motorista(event, '${m.id}')">
+                                </label>
+                                ${m.anexo2Arquivo && m.anexo2Arquivo.dataUrl ? `<a href="${m.anexo2Arquivo.dataUrl}" download="${m.anexo2Arquivo.nome}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">⬇</a>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `).join("");
+            }
+
+            const lista = document.getElementById("lista-anexo2-eja");
+            const itens = bancoDados.eja.anexo2 || [];
+            if (itens.length === 0) {
+                lista.innerHTML = `<p class="text-xs text-slate-400">Nenhum arquivo consolidado do Anexo II enviado ainda.</p>`;
+                return;
+            }
+            lista.innerHTML = itens.map(a => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-800">📄 ${a.nome} (${a.dataEnvio})</span>
+                    ${a.dataUrl ? `<a href="${a.dataUrl}" download="${a.nome}" class="px-3 py-1.5 rounded-lg bg-blue-950 text-white font-bold">⬇ Baixar</a>` : ''}
+                </div>
+            `).join("");
+        }
+
+        function salvarMesAnexo2(mes) {
+            bancoDados.eja.mesReferenciaAnexo2 = mes;
+            persistirAlteracoes();
+            mostrarToast(`Mês de referência atualizado para ${mes}`);
+        }
+
+        function uploadAnexo2Motorista(event, id) {
+            const file = event.target.files[0];
+            lerArquivoParaNuvem(file, (objArquivo) => {
+                const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+                if (mot) {
+                    mot.anexo2Arquivo = objArquivo;
+                    mot.statusAnexo2 = "Assinado OK";
+                }
+                persistirAlteracoes();
+                renderizarAnexo2Eja();
+                mostrarToast(`Anexo II de ${mot?.nome || 'motorista'} anexado!`);
+            });
+        }
+
+        function imprimirRelatorioAnexo2() {
+            const mes = bancoDados.eja.mesReferenciaAnexo2 || "MARÇO / 2026";
+            const filtroMun = document.getElementById("filtro-anexo2-municipio")?.value || "TODOS";
+            const filtrados = (bancoDados.eja.motoristas || []).filter(m => filtroMun === "TODOS" || m.municipio === filtroMun);
+            const win = window.open("", "_blank");
+            if (!win) {
+                mostrarToast("Permita pop-ups para imprimir o relatório.", "⚠️");
+                return;
+            }
+            win.document.write(`
+                <html><head><title>Relatório Anexo II - EJA Campo</title>
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 11px; padding: 20px; }
+                    h2 { text-align: center; margin-bottom: 4px; }
+                    p.sub { text-align: center; margin-top: 0; color: #444; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+                    th, td { border: 1px solid #000; padding: 6px; text-align: left; }
+                    th { background: #1e293b; color: #fff; }
+                </style></head><body>
+                <h2>GRE SERTÃO CENTRAL — ANEXO II (EJA CAMPO)</h2>
+                <p class="sub">Mês de Referência: <strong>${mes}</strong> • Filtro: <strong>${filtroMun}</strong></p>
+                <table>
+                    <thead><tr><th>Município</th><th>Motorista</th><th>Escola / Polo</th><th>Turno</th><th>Dias Letivos</th><th>KM/Dia</th><th>Status</th></tr></thead>
+                    <tbody>
+                        ${filtrados.map(m => `<tr><td>${m.municipio}</td><td>${m.nome}</td><td>${m.escolaCertificadora || m.escola || '-'}</td><td>${m.turno || 'Noite'}</td><td>${m.diasLetivos || '20'}</td><td>${m.kmIdaVolta || m.kmDia || '-'}</td><td>${m.statusAnexo2 || 'Pendente'}</td></tr>`).join('')}
+                    </tbody>
+                </table>
+                <script>window.onload = () => window.print();<\/script>
+                </body></html>
+            `);
+            win.document.close();
+        }
+
+        function adicionarMotoristaEja() {
+            const nome = document.getElementById("novo-mot-nome").value.trim().toUpperCase();
+            const municipio = document.getElementById("novo-mot-mun").value;
+            if (!nome) {
+                mostrarToast("Informe o nome do motorista.", "⚠️");
+                return;
+            }
+            const novo = {
+                id: "mot-" + Date.now(),
+                municipio,
+                nome,
+                telefone: document.getElementById("novo-mot-tel").value.trim(),
+                placa: document.getElementById("novo-mot-placa").value.trim().toUpperCase(),
+                escola: document.getElementById("novo-mot-escola").value.trim(),
+                escolaCertificadora: document.getElementById("novo-mot-escola").value.trim(),
+                rota: document.getElementById("novo-mot-rota").value.trim(),
+                percursoLocalidades: document.getElementById("novo-mot-rota").value.trim(),
+                cidadeUf: `${municipio} - PE`,
+                cidadeTurma: municipio,
+                proprietarioVeiculo: nome,
+                demandaMovimentoSocial: "NÃO",
+                tiposEstrada: [],
+                qtdViagensDia: "1",
+                turno: "Noite",
+                diasLetivos: "20",
+                statusAnexo2: "Pendente",
+                status: "Pendente",
+                anexos: {},
+                docs: []
+            };
+            bancoDados.eja.motoristas.push(novo);
+            motoristasExpandidos[novo.id] = true;
+            ["novo-mot-nome", "novo-mot-tel", "novo-mot-placa", "novo-mot-escola", "novo-mot-rota"].forEach(id => {
+                document.getElementById(id).value = "";
+            });
+            document.getElementById("box-novo-motorista").classList.add("hidden");
+            persistirAlteracoes();
+            renderizarMotoristasEja();
+            mostrarToast("Novo motorista cadastrado!");
+        }
+
+        function alterarStatusMotorista(id, novoStatus) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            if (mot) mot.status = novoStatus;
+            persistirAlteracoes();
+            renderizarMotoristasEja();
+            mostrarToast("Status do motorista atualizado!");
+        }
+
+        function uploadSlotMotorista(event, id, slotKey) {
+            const file = event.target.files[0];
+            lerArquivoParaNuvem(file, (objArquivo) => {
+                const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+                if (mot) {
+                    if (!mot.anexos) mot.anexos = {};
+                    mot.anexos[slotKey] = objArquivo;
+                }
+                persistirAlteracoes();
+                renderizarMotoristasEja();
+                mostrarToast(`${file.name} anexado à ficha do motorista!`);
+            });
+        }
+
+        function anexarDocMotorista(event, id) {
+            const file = event.target.files[0];
+            lerArquivoParaNuvem(file, (objArquivo) => {
+                const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+                if (mot) {
+                    if (!mot.docs) mot.docs = [];
+                    mot.docs.push(objArquivo);
+                }
+                persistirAlteracoes();
+                renderizarMotoristasEja();
+                mostrarToast("Documento extra anexado!");
+            });
+        }
+
+        function anexarArquivoEjaGeral(event, tipo) {
+            const file = event.target.files[0];
+            lerArquivoParaNuvem(file, (objArquivo) => {
+                if (!bancoDados.eja[tipo]) bancoDados.eja[tipo] = [];
+                bancoDados.eja[tipo].unshift(objArquivo);
+                persistirAlteracoes();
+                if (tipo === "anexo2") renderizarAnexo2Eja();
+                mostrarToast("Arquivo enviado com sucesso!");
+            });
+        }
+
+        function excluirMotoristaEja(id) {
+            const idx = bancoDados.eja.motoristas.findIndex(m => m.id === id);
+            if (idx === -1) return;
+            const mot = bancoDados.eja.motoristas[idx];
+            abrirConfirm("Mover para Excluídos", `Deseja mover ${mot.nome} (${mot.municipio}) para a lista de motoristas excluídos/substituídos?`, () => {
+                bancoDados.eja.motoristas.splice(idx, 1);
+                if (!bancoDados.eja.excluidos) bancoDados.eja.excluidos = [];
+                bancoDados.eja.excluidos.unshift({ ...mot, dataExclusao: new Date().toLocaleDateString("pt-BR") });
+                persistirAlteracoes();
+                renderizarMotoristasEja();
+                renderizarExcluidosEja();
+                mostrarToast("Motorista movido para excluídos.", "🚫");
+            });
+        }
+
+        function restaurarMotoristaEja(id) {
+            const idx = (bancoDados.eja.excluidos || []).findIndex(m => m.id === id);
+            if (idx === -1) return;
+            const mot = bancoDados.eja.excluidos.splice(idx, 1)[0];
+            bancoDados.eja.motoristas.push(mot);
+            persistirAlteracoes();
+            renderizarMotoristasEja();
+            renderizarExcluidosEja();
+            mostrarToast("Motorista restaurado para a lista ativa!");
+        }
+
+        function renderizarExcluidosEja() {
+            const lista = document.getElementById("lista-excluidos-eja");
+            if (!lista) return;
+            const itens = bancoDados.eja.excluidos || [];
+            if (itens.length === 0) {
+                lista.innerHTML = `<p class="text-xs text-slate-400">Nenhum motorista excluído ou substituído.</p>`;
+                return;
+            }
+            lista.innerHTML = itens.map(m => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3 text-xs">
+                    <div>
+                        <span class="font-extrabold text-slate-800">${m.nome}</span>
+                        <span class="text-slate-500"> • ${m.municipio} (Movido em ${m.dataExclusao || '-'})</span>
+                    </div>
+                    <button onclick="restaurarMotoristaEja('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">↩ Restaurar</button>
+                </div>
+            `).join("");
+        }
+
+        function adicionarLembreteEja() {
+            const input = document.getElementById("novo-lembrete-texto");
+            const texto = input.value.trim();
+            if (!texto) return;
+            bancoDados.eja.lembretes.unshift({ id: "lem-" + Date.now(), texto, concluido: false });
+            input.value = "";
+            persistirAlteracoes();
+            renderizarLembretesEja();
+        }
+
+        function toggleLembreteEja(id) {
+            const lem = bancoDados.eja.lembretes.find(l => l.id === id);
+            if (lem) lem.concluido = !lem.concluido;
+            persistirAlteracoes();
+            renderizarLembretesEja();
+        }
+
+        function renderizarLembretesEja() {
+            const lista = document.getElementById("lista-lembretes-eja");
+            lista.innerHTML = (bancoDados.eja.lembretes || []).map(l => `
+                <div onclick="toggleLembreteEja('${l.id}')" class="cursor-pointer p-3 rounded-xl border ${l.concluido ? 'border-emerald-200 bg-emerald-50/40 line-through text-slate-400' : 'border-slate-200 bg-white text-slate-800'} text-xs font-semibold flex items-center gap-2">
+                    <span>${l.concluido ? '✅' : '📌'}</span>
+                    <span>${l.texto}</span>
+                </div>
+            `).join("");
+        }
+
+        async function unificarPdfsAnexadosMotorista(id) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            if (!mot) return;
+            const ordemSlots = ["anexo1", "anexo2", "anexo3", "anexo8", "cnh", "crlv", "rg", "comprovanteResidencia", "fotosVeiculo", "cursoCondutor", "fiscalizacaoRota", "proposta"];
+            const pdfsDataUrls = [];
+
+            ordemSlots.forEach(k => {
+                const arq = mot.anexos?.[k];
+                if (arq && arq.dataUrl && arq.dataUrl.startsWith("data:application/pdf")) {
+                    pdfsDataUrls.push(arq.dataUrl);
+                }
+            });
+            (mot.docs || []).forEach(d => {
+                if (d && d.dataUrl && d.dataUrl.startsWith("data:application/pdf")) {
+                    pdfsDataUrls.push(d.dataUrl);
+                }
+            });
+
+            if (pdfsDataUrls.length < 2) {
+                mostrarToast("Anexe pelo menos 2 arquivos em formato PDF na ficha deste motorista para unificar.", "⚠️");
+                return;
+            }
+
+            try {
+                const { PDFDocument } = PDFLib;
+                const pdfFinal = await PDFDocument.create();
+                for (const dataUrl of pdfsDataUrls) {
+                    const res = await fetch(dataUrl);
+                    const bytes = await res.arrayBuffer();
+                    const pdfDoc = await PDFDocument.load(bytes);
+                    const paginas = await pdfFinal.copyPages(pdfDoc, pdfDoc.getPageIndices());
+                    paginas.forEach(p => pdfFinal.addPage(p));
+                }
+                const pdfBytes = await pdfFinal.save();
+                const blob = new Blob([pdfBytes], { type: "application/pdf" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Dossie_EJA_${mot.nome.replace(/\s+/g, "_")}.pdf`;
+                a.click();
+                mostrarToast(`PDF unificado de ${mot.nome} gerado com sucesso!`, "📑");
+            } catch (err) {
+                mostrarToast("Erro ao unificar os PDFs anexados deste motorista.", "❌");
+            }
+        }
+
+        async function unificarPdfsSelecionadosMotorista(id) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            const input = document.getElementById(`input-unificar-mot-${id}`);
+            if (!input || !input.files || input.files.length < 2) {
+                mostrarToast("Selecione pelo menos 2 arquivos PDF para unificar.", "⚠️");
+                return;
+            }
+            try {
+                const { PDFDocument } = PDFLib;
+                const pdfFinal = await PDFDocument.create();
+                for (const file of input.files) {
+                    const bytes = await file.arrayBuffer();
+                    const pdfDoc = await PDFDocument.load(bytes);
+                    const paginas = await pdfFinal.copyPages(pdfDoc, pdfDoc.getPageIndices());
+                    paginas.forEach(p => pdfFinal.addPage(p));
+                }
+                const pdfBytes = await pdfFinal.save();
+                const blob = new Blob([pdfBytes], { type: "application/pdf" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Dossie_EJA_${(mot?.nome || "Motorista").replace(/\s+/g, "_")}.pdf`;
+                a.click();
+                mostrarToast(`PDF unificado de ${mot?.nome || "Motorista"} baixado!`, "📑");
+            } catch (err) {
+                mostrarToast("Erro ao unificar PDFs. Verifique se os arquivos são válidos.", "❌");
+            }
+        }
+    </script>
+
     <!-- Módulo Firebase para Sincronização em Nuvem em Tempo Real -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ATENCAO: Ao hospedar no GitHub Pages, substitua o objeto abaixo pelo seu firebaseConfig do Console Firebase
         const firebaseConfigPadrao = {
             apiKey: "COLE_SUA_API_KEY_AQUI",
             authDomain: "SEU_PROJETO.firebaseapp.com",
