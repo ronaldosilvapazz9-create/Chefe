@@ -1217,19 +1217,30 @@
                 document.getElementById(id).value = "";
             });
             fecharFormNovaEscola();
+            if (typeof window.salvarEscolaSupabase === "function") {
+                window.salvarEscolaSupabase(municipioAtual, novaEscola);
+            }
             persistirAlteracoes();
             renderizarMunicipio(municipioAtual);
             mostrarToast("Nova escola estadual adicionada com sucesso!");
         }
 
         function atualizarCampoEscola(idx, campo, valor) {
-            bancoDados.municipios[municipioAtual].escolas[idx][campo] = valor;
+            const escola = bancoDados.municipios[municipioAtual].escolas[idx];
+            escola[campo] = valor;
+            if (typeof window.salvarEscolaSupabase === "function") {
+                window.salvarEscolaSupabase(municipioAtual, escola);
+            }
             persistirAlteracoes();
             mostrarToast("Dados da escola salvos!");
         }
 
         function alterarPcdEscola(idx, valor) {
-            bancoDados.municipios[municipioAtual].escolas[idx].pcd = valor;
+            const escola = bancoDados.municipios[municipioAtual].escolas[idx];
+            escola.pcd = valor;
+            if (typeof window.salvarEscolaSupabase === "function") {
+                window.salvarEscolaSupabase(municipioAtual, escola);
+            }
             persistirAlteracoes();
             renderizarEscolasDoMunicipio();
             mostrarToast(valor === "SIM" ? "PCD marcado como SIM — Anexo X habilitado!" : "PCD atualizado.");
@@ -1252,10 +1263,12 @@
         function uploadAnexoEscola(event, idx, tipoAnexo) {
             const file = event.target.files[0];
             lerArquivoParaNuvem(file, (objArquivo) => {
-                if (!bancoDados.municipios[municipioAtual].escolas[idx].anexos) {
-                    bancoDados.municipios[municipioAtual].escolas[idx].anexos = {};
+                const escola = bancoDados.municipios[municipioAtual].escolas[idx];
+                if (!escola.anexos) escola.anexos = {};
+                escola.anexos[tipoAnexo] = objArquivo;
+                if (typeof window.salvarEscolaSupabase === "function") {
+                    window.salvarEscolaSupabase(municipioAtual, escola);
                 }
-                bancoDados.municipios[municipioAtual].escolas[idx].anexos[tipoAnexo] = objArquivo;
                 persistirAlteracoes();
                 renderizarEscolasDoMunicipio();
                 mostrarToast(`${file.name} anexado à escola!`);
@@ -1279,6 +1292,9 @@
                     if (document.getElementById("titulo-doc-municipio")) {
                         document.getElementById("titulo-doc-municipio").value = "";
                     }
+                }
+                if (typeof window.salvarMunicipioSupabase === "function") {
+                    window.salvarMunicipioSupabase({ municipio: municipioAtual, dados: mun });
                 }
                 persistirAlteracoes();
                 renderizarDocumentosMunicipio();
@@ -1335,6 +1351,9 @@
             mun.qtdRotas = document.getElementById("mun-qtd-rotas").value;
             mun.valorRepasse = document.getElementById("mun-valor-repasse").value;
             mun.obs = document.getElementById("mun-obs").value;
+            if (typeof window.salvarMunicipioSupabase === "function") {
+                window.salvarMunicipioSupabase({ municipio: municipioAtual, dados: mun });
+            }
             persistirAlteracoes();
             mostrarToast("Dados da prefeitura salvos!");
         }
@@ -1343,21 +1362,29 @@
             const input = document.getElementById("nova-demanda-texto");
             const texto = input.value.trim();
             if (!texto) return;
-            bancoDados.municipios[municipioAtual].demandas.unshift({
+            const mun = bancoDados.municipios[municipioAtual];
+            mun.demandas.unshift({
                 id: "dem-" + Date.now(),
                 texto,
                 data: new Date().toLocaleDateString("pt-BR"),
                 resolvida: false
             });
             input.value = "";
+            if (typeof window.salvarMunicipioSupabase === "function") {
+                window.salvarMunicipioSupabase({ municipio: municipioAtual, dados: mun });
+            }
             persistirAlteracoes();
             renderizarDemandasMunicipio();
             mostrarToast("Demanda registrada!");
         }
 
         function toggleDemandaMunicipio(id) {
-            const dem = bancoDados.municipios[municipioAtual].demandas.find(d => d.id === id);
+            const mun = bancoDados.municipios[municipioAtual];
+            const dem = mun.demandas.find(d => d.id === id);
             if (dem) dem.resolvida = !dem.resolvida;
+            if (typeof window.salvarMunicipioSupabase === "function") {
+                window.salvarMunicipioSupabase({ municipio: municipioAtual, dados: mun });
+            }
             persistirAlteracoes();
             renderizarDemandasMunicipio();
         }
@@ -2372,6 +2399,9 @@
                             if (typeof window._aplicarDadosNuvem === 'function') {
                                 window._aplicarDadosNuvem(dadosRemotos);
                             }
+                            if (typeof window.carregarSupabase === 'function') {
+                                window.carregarSupabase();
+                            }
                         } catch (e) {
                             console.error('Erro ao ler dados da nuvem:', e);
                         }
@@ -2391,7 +2421,7 @@
         iniciarNuvem();
     </script>
 
-    <!-- Módulo Supabase Corrigido -->
+    <!-- Módulo Supabase Corrigido + Escolas por Município -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const sb = window.supabase.createClient(
@@ -2399,14 +2429,93 @@
             "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmaWd3ZWF6dG52c253dGtwYWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NDEyNTQsImV4cCI6MjExNDAxNzI1NH0.hnu87Y8C8apgF2jhmdP78Rm1Ru9jQvmZcWeC_Oy-MLU"
         );
 
+        // === SUPABASE: ESCOLAS POR MUNICÍPIO (escolas_municipios) ===
+        const TABELA_ESCOLAS_SUPABASE = "escolas_municipios";
+
+        function normalizarIdEscola(municipio, escola) {
+            const mun = String(municipio || "").trim().toUpperCase();
+            const baseId = escola?.id || escola?.inep || escola?.nome || "escola";
+            return `${mun}::${String(baseId).trim()}`;
+        }
+
+        function mesclarEscolasSupabase(rows = []) {
+            if (!window.bancoDados || !bancoDados.municipios) return;
+
+            const porMunicipio = {};
+            for (const row of rows) {
+                const mun = String(row.municipio || "").trim().toUpperCase();
+                if (!mun) continue;
+                if (!porMunicipio[mun]) porMunicipio[mun] = [];
+
+                const dados = row.dados && typeof row.dados === "object" ? row.dados : {};
+                porMunicipio[mun].push({
+                    ...dados,
+                    id: dados.id || row.id,
+                    inep: dados.inep || row.inep || "",
+                    nome: dados.nome || row.nome || "",
+                    atualizado_em: row.atualizado_em || dados.atualizado_em || null
+                });
+            }
+
+            for (const [mun, configMun] of Object.entries(bancoDados.municipios)) {
+                const locais = Array.isArray(configMun.escolas) ? configMun.escolas : [];
+                const remotas = porMunicipio[mun] || [];
+
+                const mapa = new Map();
+                for (const esc of locais) {
+                    mapa.set(normalizarIdEscola(mun, esc), { ...esc });
+                }
+                for (const esc of remotas) {
+                    const chave = normalizarIdEscola(mun, esc);
+                    const anterior = mapa.get(chave) || {};
+                    mapa.set(chave, { ...anterior, ...esc });
+                }
+
+                configMun.escolas = Array.from(mapa.values());
+            }
+        }
+
+        async function carregarEscolasSupabase(client) {
+            if (!client) return;
+            const { data, error } = await client
+                .from(TABELA_ESCOLAS_SUPABASE)
+                .select("id, municipio, inep, nome, dados, atualizado_em");
+
+            if (error) {
+                console.error("Erro ao carregar escolas_municipios:", error);
+                return;
+            }
+            mesclarEscolasSupabase(data || []);
+        }
+
+        window.salvarEscolaSupabase = async function (municipio, escola) {
+            if (!sb || !municipio || !escola) return;
+
+            const mun = String(municipio).trim().toUpperCase();
+            const idLinha = normalizarIdEscola(mun, escola);
+
+            const payload = {
+                id: idLinha,
+                municipio: mun,
+                inep: String(escola.inep || ""),
+                nome: String(escola.nome || ""),
+                dados: escola
+            };
+
+            const { error } = await sb
+                .from(TABELA_ESCOLAS_SUPABASE)
+                .upsert(payload, { onConflict: "id" });
+
+            if (error) {
+                console.error("Erro ao salvar escola no Supabase:", error);
+            }
+        };
+
         async function carregarSupabase() {
             const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
             if (error) {
                 console.error("Erro ao carregar motoristas_eja:", error);
-                return;
-            }
-
-            if (Array.isArray(motoristas) && motoristas.length > 0 && bancoDados?.eja?.motoristas) {
+            } else if (Array.isArray(motoristas) && motoristas.length > 0 && bancoDados?.eja?.motoristas) {
                 const mapaRemoto = new Map();
                 for (const row of motoristas) {
                     const chave = String(row.codigo_app ?? row.id ?? "");
@@ -2462,12 +2571,17 @@
                 }
 
                 bancoDados.eja.motoristas = atualizados;
+            }
 
-                if (typeof atualizarTelaAtiva === "function") {
-                    atualizarTelaAtiva();
-                }
+            // Carrega e mescla escolas_municipios
+            await carregarEscolasSupabase(sb);
+
+            if (typeof atualizarTelaAtiva === "function") {
+                atualizarTelaAtiva();
             }
         }
+
+        window.carregarSupabase = carregarSupabase;
 
         async function salvarMotoristaNoSupabase(mot) {
             if (!mot || !sb) return;
@@ -2496,9 +2610,13 @@
             if (error) console.error("Erro ao salvar município no Supabase:", error);
         };
 
-        sb.channel("chefe-sync")
+        const canalSync = sb.channel("chefe-sync")
             .on("postgres_changes", { event: "*", schema: "public", table: "motoristas_eja" }, carregarSupabase)
-            .subscribe();
+            .on("postgres_changes", { event: "*", schema: "public", table: TABELA_ESCOLAS_SUPABASE }, () => carregarEscolasSupabase(sb).then(() => {
+                if (typeof atualizarTelaAtiva === "function") atualizarTelaAtiva();
+            }));
+
+        canalSync.subscribe();
 
         carregarSupabase();
     </script>
