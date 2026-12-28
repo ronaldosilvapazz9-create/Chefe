@@ -679,7 +679,6 @@
             ]
         };
 
-        // Lista oficial completa dos 26 motoristas do EJA Campo conforme planilha
         const MOTORISTAS_EJA_OFICIAIS = [
             { id: "mot-01", municipio: "SALGUEIRO", nome: "TANCREDO GONÇALVES PEREIRA" },
             { id: "mot-02", municipio: "SALGUEIRO", nome: "INÁCIO NUNES DO NASCIMENTO" },
@@ -709,7 +708,6 @@
             { id: "mot-26", municipio: "SERRITA", nome: "JOSÉ BEZERRA DA SILVA" }
         ].map(m => ({
             ...m,
-            // 1 - Dados do Motorista
             mei: "",
             cnh: "",
             categoriaCnh: "",
@@ -719,7 +717,6 @@
             cpf: "",
             endereco: "",
             cidadeUf: `${m.municipio} - PE`,
-            // 2 - Dados do Veículo
             tipoVeiculo: "",
             marca: "",
             modelo: "",
@@ -729,7 +726,6 @@
             crlvDataExp: "",
             capacidadeLotacao: "",
             proprietarioVeiculo: m.nome,
-            // 3 - Dados da Turma, Roteiro e Financeiro
             escolaCertificadora: "",
             anexoEscola: "",
             codigoInep: "",
@@ -751,7 +747,6 @@
             valorUnitarioViagem: "",
             valorTotal67Dias: "",
             obs: "",
-            // Controles do sistema
             escola: "",
             rota: "",
             turno: "Noite",
@@ -807,7 +802,9 @@
 
         window._obterDadosLocaisParaNuvem = () => bancoDados;
         window._aplicarDadosNuvem = (dadosRemotos) => {
-            if (!dadosRemotos || !dadosRemotos.municipios) return;
+            if (!dadosRemotos || typeof dadosRemotos !== "object" || Array.isArray(dadosRemotos)) return;
+            if (!dadosRemotos.municipios || typeof dadosRemotos.municipios !== "object" || Array.isArray(dadosRemotos.municipios)) return;
+
             bancoDados = dadosRemotos;
             MUNICIPIOS_LISTA.forEach(m => {
                 if (!bancoDados.municipios[m]) {
@@ -817,11 +814,10 @@
                     bancoDados.municipios[m].escolas = JSON.parse(JSON.stringify(ESCOLAS_INICIAIS[m] || []));
                 }
             });
-            if (!bancoDados.eja || bancoDados.versaoMotoristas !== "v5_planilha_oficial_26") {
-                bancoDados.versaoMotoristas = "v5_planilha_oficial_26";
-                if (!bancoDados.eja) bancoDados.eja = criarBancoPadrao().eja;
-                bancoDados.eja.motoristas = JSON.parse(JSON.stringify(MOTORISTAS_EJA_OFICIAIS));
+            if (!bancoDados.eja || !Array.isArray(bancoDados.eja.motoristas)) {
+                bancoDados.eja = criarBancoPadrao().eja;
             }
+            bancoDados.versaoMotoristas = "v5_planilha_oficial_26";
             atualizarTelaAtiva();
         };
 
@@ -840,7 +836,6 @@
             window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
         }
 
-        // ==================== TEMA DIA / NOITE ====================
         function alternarTema() {
             temaAtual = temaAtual === "dia" ? "noite" : "dia";
             document.body.classList.remove("tema-dia", "tema-noite");
@@ -872,7 +867,6 @@
             fecharConfirm();
         });
 
-        // ==================== LOGIN ====================
         function realizarLogin(e) {
             e.preventDefault();
             const usuario = document.getElementById("login-usuario").value;
@@ -894,7 +888,6 @@
             document.getElementById("tela-login").classList.remove("hidden");
         }
 
-        // ==================== NAVEGAÇÃO ====================
         function irParaInicio() {
             municipioAtual = null;
             document.getElementById("visao-municipio").classList.add("hidden");
@@ -998,7 +991,6 @@
             grade.innerHTML = cardsMunicipios + cardsEspeciais;
         }
 
-        // ==================== MÓDULO MUNICÍPIO & ESCOLAS ====================
         function abrirMunicipio(nome) {
             municipioAtual = nome;
             document.getElementById("visao-inicio").classList.add("hidden");
@@ -1270,7 +1262,6 @@
             });
         }
 
-        // ==================== DOCUMENTOS & ANEXO III DO MUNICÍPIO ====================
         function anexarDocumentoMunicipio(event, tipo) {
             const file = event.target.files[0];
             const tituloCustom = document.getElementById("titulo-doc-municipio")?.value.trim();
@@ -1389,7 +1380,6 @@
             `).join("");
         }
 
-        // ==================== MÓDULO EJA CAMPO ====================
         function abrirEjaCampo() {
             municipioAtual = null;
             document.getElementById("visao-inicio").classList.add("hidden");
@@ -1504,7 +1494,6 @@
 
                         ${aberto ? `
                         <div class="p-5 border-t border-slate-100 bg-slate-50/40 space-y-6">
-                            <!-- Cabeçalho da Ficha Oficial Anexo 2 -->
                             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
                                 <div>
                                     <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-950 text-amber-400">ANEXO 2 — FORMULÁRIO DE CADASTRO DE MOTORISTA</span>
@@ -1515,7 +1504,6 @@
                                 </button>
                             </div>
 
-                            <!-- 1 - DADOS DO MOTORISTA -->
                             <div class="card-subsurface bg-white p-4 rounded-xl border border-slate-200 space-y-3">
                                 <h6 class="text-xs font-black uppercase tracking-wider text-blue-950 border-b border-slate-100 pb-2">1 – DADOS DO MOTORISTA</h6>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1562,7 +1550,6 @@
                                 </div>
                             </div>
 
-                            <!-- 2 - DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR -->
                             <div class="card-subsurface bg-white p-4 rounded-xl border border-slate-200 space-y-3">
                                 <h6 class="text-xs font-black uppercase tracking-wider text-blue-950 border-b border-slate-100 pb-2">2 – DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR</h6>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1605,11 +1592,8 @@
                                 </div>
                             </div>
 
-                            <!-- 3 - DADOS DA TURMA, ROTEIRO E FINANCEIRO -->
                             <div class="card-subsurface bg-white p-4 rounded-xl border border-slate-200 space-y-4">
                                 <h6 class="text-xs font-black uppercase tracking-wider text-blue-950 border-b border-slate-100 pb-2">3 – DADOS DA TURMA, ROTEIRO E PAGAMENTO</h6>
-                                
-                                <!-- Descrição da Escola e Outros -->
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                     <div class="sm:col-span-2">
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Escola Certificadora</label>
@@ -1650,7 +1634,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Roteiro - Percurso da Viagem -->
                                 <div class="pt-3 border-t border-slate-100 space-y-3">
                                     <p class="text-[11px] font-extrabold uppercase text-slate-700">Roteiro – Percurso da Viagem</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
@@ -1696,7 +1679,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Dados Financeiros para Pagamento -->
                                 <div class="pt-3 border-t border-slate-100 space-y-3">
                                     <p class="text-[11px] font-extrabold uppercase text-slate-700">Dados Financeiros para Pagamento</p>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1724,7 +1706,6 @@
                                 </div>
                             </div>
 
-                            <!-- UPLOADS DE DOCUMENTOS DO MOTORISTA -->
                             <div>
                                 <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2.5">Documentos Individuais do Motorista (Uploads)</h5>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1753,7 +1734,6 @@
                                 </div>
                             </div>
 
-                            <!-- UNIFICADOR DE PDFs POR MOTORISTA -->
                             <div class="card-subsurface bg-white p-4 rounded-xl border border-amber-500/40 space-y-3">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div>
@@ -1791,17 +1771,17 @@
             }).join("");
         }
 
-      function atualizarCampoMotorista(id, campo, valor) {
-  const mot = bancoDados.eja.motoristas.find(m => m.id === id);
-  if (mot) {
-    mot[campo] = valor;
-    if (typeof salvarMotoristaNoSupabase === "function") {
-      salvarMotoristaNoSupabase(mot);
-    }
-  }
-  persistirAlteracoes();
-  mostrarToast("Ficha do motorista atualizada!");
-}
+        function atualizarCampoMotorista(id, campo, valor) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            if (mot) {
+                mot[campo] = valor;
+                if (typeof window.salvarMotoristaSupabase === "function") {
+                    window.salvarMotoristaSupabase(mot);
+                }
+            }
+            persistirAlteracoes();
+            mostrarToast("Ficha do motorista atualizada!");
+        }
 
         function toggleEstradaMotorista(id, tipo, marcado) {
             const mot = bancoDados.eja.motoristas.find(m => m.id === id);
@@ -1811,6 +1791,9 @@
                 mot.tiposEstrada.push(tipo);
             } else if (!marcado) {
                 mot.tiposEstrada = mot.tiposEstrada.filter(t => t !== tipo);
+            }
+            if (typeof window.salvarMotoristaSupabase === "function") {
+                window.salvarMotoristaSupabase(mot);
             }
             persistirAlteracoes();
         }
@@ -1831,6 +1814,9 @@
                 mot.valorUnitarioViagem = unitario.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 mot.valorTotal67Dias = total67.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 renderizarMotoristasEja();
+            }
+            if (typeof window.salvarMotoristaSupabase === "function") {
+                window.salvarMotoristaSupabase(mot);
             }
             persistirAlteracoes();
             mostrarToast("Valores calculados e salvos!");
@@ -2014,6 +2000,9 @@
                 if (mot) {
                     mot.anexo2Arquivo = objArquivo;
                     mot.statusAnexo2 = "Assinado OK";
+                    if (typeof window.salvarMotoristaSupabase === "function") {
+                        window.salvarMotoristaSupabase(mot);
+                    }
                 }
                 persistirAlteracoes();
                 renderizarAnexo2Eja();
@@ -2090,6 +2079,9 @@
                 document.getElementById(id).value = "";
             });
             document.getElementById("box-novo-motorista").classList.add("hidden");
+            if (typeof window.salvarMotoristaSupabase === "function") {
+                window.salvarMotoristaSupabase(novo);
+            }
             persistirAlteracoes();
             renderizarMotoristasEja();
             mostrarToast("Novo motorista cadastrado!");
@@ -2097,7 +2089,12 @@
 
         function alterarStatusMotorista(id, novoStatus) {
             const mot = bancoDados.eja.motoristas.find(m => m.id === id);
-            if (mot) mot.status = novoStatus;
+            if (mot) {
+                mot.status = novoStatus;
+                if (typeof window.salvarMotoristaSupabase === "function") {
+                    window.salvarMotoristaSupabase(mot);
+                }
+            }
             persistirAlteracoes();
             renderizarMotoristasEja();
             mostrarToast("Status do motorista atualizado!");
@@ -2110,6 +2107,9 @@
                 if (mot) {
                     if (!mot.anexos) mot.anexos = {};
                     mot.anexos[slotKey] = objArquivo;
+                    if (typeof window.salvarMotoristaSupabase === "function") {
+                        window.salvarMotoristaSupabase(mot);
+                    }
                 }
                 persistirAlteracoes();
                 renderizarMotoristasEja();
@@ -2124,6 +2124,9 @@
                 if (mot) {
                     if (!mot.docs) mot.docs = [];
                     mot.docs.push(objArquivo);
+                    if (typeof window.salvarMotoristaSupabase === "function") {
+                        window.salvarMotoristaSupabase(mot);
+                    }
                 }
                 persistirAlteracoes();
                 renderizarMotoristasEja();
@@ -2384,60 +2387,81 @@
 
         iniciarNuvem();
     </script>
-   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const sb = window.supabase.createClient(
-    "https://ufigweaztnvsnwtkpakj.supabase.co",
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmaWd3ZWF6dG52c253dGtwYWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NDEyNTQsImV4cCI6MjExNDAxNzI1NH0.hnu87Y8C8apgF2jhmdP78Rm1Ru9jQvmZcWeC_Oy-MLU"
-  );
 
-  async function carregarSupabase() {
-    const { data: municipios } = await sb.from("municipios_pendencias").select("*");
-    const { data: motoristas } = await sb.from("motoristas_eja").select("*");
-    window.dadosSupabase = { municipios: municipios || [], motoristas: motoristas || [] };
-    if (typeof window._aplicarDadosNuvem === "function") {
-      window._aplicarDadosNuvem(window.dadosSupabase);
-    }
-  }
-async function salvarMotoristaNoSupabase(mot) {
-  if (!mot || !sb) return;
+    <!-- Módulo Supabase Corrigido -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const sb = window.supabase.createClient(
+            "https://ufigweaztnvsnwtkpakj.supabase.co",
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmaWd3ZWF6dG52c253dGtwYWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NDEyNTQsImV4cCI6MjExNDAxNzI1NH0.hnu87Y8C8apgF2jhmdP78Rm1Ru9jQvmZcWeC_Oy-MLU"
+        );
 
-  const idCodigo = String(mot.id ?? mot.codigo_app ?? "");
-  if (!idCodigo) return;
+        async function carregarSupabase() {
+            const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
+            if (error) {
+                console.error("Erro ao carregar motoristas_eja:", error);
+                return;
+            }
 
-  const payload = {
-    codigo_app: idCodigo,
-    nome: mot.nome ?? "",
-    cpf: mot.cpf ?? null,
-    dados: mot
-  };
+            if (Array.isArray(motoristas) && motoristas.length > 0 && bancoDados?.eja?.motoristas) {
+                const mapaRemoto = new Map();
+                for (const row of motoristas) {
+                    const chave = String(row.codigo_app ?? row.id ?? "");
+                    if (chave) mapaRemoto.set(chave, row);
+                }
 
-  const { error } = await sb
-    .from("motoristas_eja")
-    .upsert(payload, { onConflict: "codigo_app" });
+                bancoDados.eja.motoristas = bancoDados.eja.motoristas.map((localMot) => {
+                    const row = mapaRemoto.get(String(localMot.id));
+                    if (!row) return localMot;
 
-  if (error) {
-    console.error("Erro ao salvar motorista no Supabase:", error);
-  }
-}
+                    const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+                    return {
+                        ...localMot,
+                        ...dadosExtra,
+                        id: localMot.id,
+                        nome: row.nome || dadosExtra.nome || localMot.nome,
+                        cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
+                    };
+                });
 
-window.salvarMotoristaSupabase = salvarMotoristaNoSupabase;
-  window.salvarMunicipioSupabase = async function (linha) {
-    const { error } = await sb.from("municipios_pendencias").upsert(linha);
-    if (error) console.error(error);
-  };
+                if (typeof atualizarTelaAtiva === "function") {
+                    atualizarTelaAtiva();
+                }
+            }
+        }
 
-  window.salvarMotoristaSupabase = async function (linha) {
-    const { error } = await sb.from("motoristas_eja").upsert(linha);
-    if (error) console.error(error);
-  };
+        async function salvarMotoristaNoSupabase(mot) {
+            if (!mot || !sb) return;
+            const idCodigo = String(mot.id ?? mot.codigo_app ?? "");
+            if (!idCodigo) return;
 
-  sb.channel("chefe-sync")
-    .on("postgres_changes", { event: "*", schema: "public", table: "municipios_pendencias" }, carregarSupabase)
-    .on("postgres_changes", { event: "*", schema: "public", table: "motoristas_eja" }, carregarSupabase)
-    .subscribe();
+            const payload = {
+                codigo_app: idCodigo,
+                nome: mot.nome ?? "",
+                cpf: mot.cpf ?? null,
+                dados: mot
+            };
 
-  carregarSupabase();
-</script>
+            const { error } = await sb
+                .from("motoristas_eja")
+                .upsert(payload, { onConflict: "codigo_app" });
+
+            if (error) console.error("Erro ao salvar motorista no Supabase:", error);
+        }
+
+        window.salvarMotoristaSupabase = salvarMotoristaNoSupabase;
+
+        window.salvarMunicipioSupabase = async function (linha) {
+            if (!linha || !sb) return;
+            const { error } = await sb.from("municipios_pendencias").upsert(linha);
+            if (error) console.error("Erro ao salvar município no Supabase:", error);
+        };
+
+        sb.channel("chefe-sync")
+            .on("postgres_changes", { event: "*", schema: "public", table: "motoristas_eja" }, carregarSupabase)
+            .subscribe();
+
+        carregarSupabase();
+    </script>
 </body>
 </html>
