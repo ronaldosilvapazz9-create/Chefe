@@ -795,6 +795,7 @@
         }
 
         let bancoDados = criarBancoPadrao();
+        window.bancoDados = bancoDados;
         let municipioAtual = null;
         let escolasExpandidas = {};
         let motoristasExpandidos = {};
@@ -806,6 +807,7 @@
             if (!dadosRemotos.municipios || typeof dadosRemotos.municipios !== "object" || Array.isArray(dadosRemotos.municipios)) return;
 
             bancoDados = dadosRemotos;
+            window.bancoDados = bancoDados;
             MUNICIPIOS_LISTA.forEach(m => {
                 if (!bancoDados.municipios[m]) {
                     bancoDados.municipios[m] = criarBancoPadrao().municipios[m];
@@ -880,6 +882,9 @@
             document.getElementById("tela-login").classList.add("hidden");
             document.getElementById("sistema-principal").classList.remove("hidden");
             irParaInicio();
+            if (typeof window.carregarSupabase === "function") {
+                window.carregarSupabase();
+            }
             mostrarToast(`Bem-vindo(a), ${usuario}!`, "👋");
         }
 
@@ -2421,7 +2426,7 @@
         iniciarNuvem();
     </script>
 
-    <!-- Módulo Supabase Corrigido + Escolas por Município -->
+    <!-- Módulo Supabase Corrigido + Escolas e Municípios -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const sb = window.supabase.createClient(
@@ -2431,6 +2436,8 @@
 
         // === SUPABASE: ESCOLAS POR MUNICÍPIO (escolas_municipios) ===
         const TABELA_ESCOLAS_SUPABASE = "escolas_municipios";
+        const TABELA_MUNICIPIOS_SUPABASE = "municipios_pendencias";
+        let _carregandoSupabase = false;
 
         function normalizarIdEscola(municipio, escola) {
             const mun = String(municipio || "").trim().toUpperCase();
@@ -2439,7 +2446,7 @@
         }
 
         function mesclarEscolasSupabase(rows = []) {
-            if (!window.bancoDados || !bancoDados.municipios) return;
+            if (!window.bancoDados || !window.bancoDados.municipios) return;
 
             const porMunicipio = {};
             for (const row of rows) {
@@ -2457,7 +2464,7 @@
                 });
             }
 
-            for (const [mun, configMun] of Object.entries(bancoDados.municipios)) {
+            for (const [mun, configMun] of Object.entries(window.bancoDados.municipios)) {
                 const locais = Array.isArray(configMun.escolas) ? configMun.escolas : [];
                 const remotas = porMunicipio[mun] || [];
 
@@ -2488,6 +2495,31 @@
             mesclarEscolasSupabase(data || []);
         }
 
+        async function carregarMunicipiosSupabase(client) {
+            if (!client || !window.bancoDados?.municipios) return;
+            const { data, error } = await client
+                .from(TABELA_MUNICIPIOS_SUPABASE)
+                .select("municipio, dados");
+
+            if (error) {
+                console.error("Erro ao carregar municipios_pendencias:", error);
+                return;
+            }
+
+            for (const row of (data || [])) {
+                const mun = String(row.municipio || "").trim().toUpperCase();
+                if (!mun || !window.bancoDados.municipios[mun]) continue;
+                const dadosRemotos = row.dados && typeof row.dados === "object" ? row.dados : {};
+                window.bancoDados.municipios[mun] = {
+                    ...window.bancoDados.municipios[mun],
+                    ...dadosRemotos,
+                    escolas: Array.isArray(dadosRemotos.escolas) && dadosRemotos.escolas.length > 0
+                        ? dadosRemotos.escolas
+                        : window.bancoDados.municipios[mun].escolas
+                };
+            }
+        }
+
         window.salvarEscolaSupabase = async function (municipio, escola) {
             if (!sb || !municipio || !escola) return;
 
@@ -2512,72 +2544,82 @@
         };
 
         async function carregarSupabase() {
-            const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
-            if (error) {
-                console.error("Erro ao carregar motoristas_eja:", error);
-            } else if (Array.isArray(motoristas) && motoristas.length > 0 && bancoDados?.eja?.motoristas) {
-                const mapaRemoto = new Map();
-                for (const row of motoristas) {
-                    const chave = String(row.codigo_app ?? row.id ?? "");
-                    if (chave) mapaRemoto.set(chave, row);
-                }
+            if (_carregandoSupabase) return;
+            _carregandoSupabase = true;
 
-                const idsJaProcessados = new Set();
+            try {
+                if (!window.bancoDados) return;
 
-                // 1. Atualiza os motoristas que já existem na lista local
-                const atualizados = bancoDados.eja.motoristas.map((localMot) => {
-                    const chave = String(localMot.id);
-                    const row = mapaRemoto.get(chave);
-                    if (!row) return localMot;
+                const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
+                if (error) {
+                    console.error("Erro ao carregar motoristas_eja:", error);
+                } else if (Array.isArray(motoristas) && motoristas.length > 0 && window.bancoDados?.eja?.motoristas) {
+                    const mapaRemoto = new Map();
+                    for (const row of motoristas) {
+                        const chave = String(row.codigo_app ?? row.id ?? "").trim();
+                        if (chave) mapaRemoto.set(chave, row);
+                    }
 
-                    idsJaProcessados.add(chave);
-                    const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
-                    return {
-                        ...localMot,
-                        ...dadosExtra,
-                        id: localMot.id,
-                        nome: row.nome || dadosExtra.nome || localMot.nome,
-                        cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
-                    };
-                });
+                    const idsJaProcessados = new Set();
 
-                // 2. Adiciona os motoristas novos que só existem no Supabase
-                for (const [chave, row] of mapaRemoto.entries()) {
-                    if (idsJaProcessados.has(chave)) continue;
+                    // 1. Atualiza os motoristas que já existem na lista local
+                    const atualizados = window.bancoDados.eja.motoristas.map((localMot) => {
+                        const chave = String(localMot.id).trim();
+                        const row = mapaRemoto.get(chave);
+                        if (!row) return localMot;
 
-                    const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
-                    const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || "SALGUEIRO";
-                    const nome = row.nome || dadosExtra.nome || "MOTORISTA SEM NOME";
-
-                    atualizados.push({
-                        id: chave,
-                        municipio,
-                        nome,
-                        cpf: row.cpf ?? dadosExtra.cpf ?? "",
-                        cidadeUf: dadosExtra.cidadeUf || `${municipio} - PE`,
-                        cidadeTurma: dadosExtra.cidadeTurma || municipio,
-                        proprietarioVeiculo: dadosExtra.proprietarioVeiculo || nome,
-                        demandaMovimentoSocial: dadosExtra.demandaMovimentoSocial || "NÃO",
-                        tiposEstrada: Array.isArray(dadosExtra.tiposEstrada) ? dadosExtra.tiposEstrada : [],
-                        qtdViagensDia: dadosExtra.qtdViagensDia || "1",
-                        turno: dadosExtra.turno || "Noite",
-                        diasLetivos: dadosExtra.diasLetivos || "20",
-                        statusAnexo2: dadosExtra.statusAnexo2 || "Pendente",
-                        status: dadosExtra.status || "Pendente",
-                        anexos: dadosExtra.anexos || {},
-                        docs: dadosExtra.docs || [],
-                        ...dadosExtra
+                        idsJaProcessados.add(chave);
+                        const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+                        return {
+                            ...localMot,
+                            ...dadosExtra,
+                            id: localMot.id,
+                            nome: row.nome || dadosExtra.nome || localMot.nome,
+                            cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
+                        };
                     });
+
+                    // 2. Adiciona os motoristas novos que só existem no Supabase
+                    for (const [chave, row] of mapaRemoto.entries()) {
+                        if (idsJaProcessados.has(chave)) continue;
+
+                        const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+                        const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || "SALGUEIRO";
+                        const nome = row.nome || dadosExtra.nome || "MOTORISTA SEM NOME";
+
+                        atualizados.push({
+                            id: chave,
+                            municipio,
+                            nome,
+                            cpf: row.cpf ?? dadosExtra.cpf ?? "",
+                            cidadeUf: dadosExtra.cidadeUf || `${municipio} - PE`,
+                            cidadeTurma: dadosExtra.cidadeTurma || municipio,
+                            proprietarioVeiculo: dadosExtra.proprietarioVeiculo || nome,
+                            demandaMovimentoSocial: dadosExtra.demandaMovimentoSocial || "NÃO",
+                            tiposEstrada: Array.isArray(dadosExtra.tiposEstrada) ? dadosExtra.tiposEstrada : [],
+                            qtdViagensDia: dadosExtra.qtdViagensDia || "1",
+                            turno: dadosExtra.turno || "Noite",
+                            diasLetivos: dadosExtra.diasLetivos || "20",
+                            statusAnexo2: dadosExtra.statusAnexo2 || "Pendente",
+                            status: dadosExtra.status || "Pendente",
+                            anexos: dadosExtra.anexos || {},
+                            docs: dadosExtra.docs || [],
+                            ...dadosExtra
+                        });
+                    }
+
+                    window.bancoDados.eja.motoristas = atualizados;
                 }
 
-                bancoDados.eja.motoristas = atualizados;
-            }
+                // Carrega e mescla municípios, depois escolas para manter o merge de anexos/edições
+                await carregarMunicipiosSupabase(sb);
+                await carregarEscolasSupabase(sb);
 
-            // Carrega e mescla escolas_municipios
-            await carregarEscolasSupabase(sb);
-
-            if (typeof atualizarTelaAtiva === "function") {
-                atualizarTelaAtiva();
+                if (typeof atualizarTelaAtiva === "function") {
+                    atualizarTelaAtiva();
+                }
+            } finally {
+                _carregandoSupabase = false;
             }
         }
 
@@ -2606,12 +2648,25 @@
 
         window.salvarMunicipioSupabase = async function (linha) {
             if (!linha || !sb) return;
-            const { error } = await sb.from("municipios_pendencias").upsert(linha);
+            const mun = String(linha.municipio || "").trim().toUpperCase();
+            if (!mun) return;
+
+            const payload = {
+                municipio: mun,
+                dados: linha.dados ?? linha,
+                atualizado_em: new Date().toISOString()
+            };
+
+            const { error } = await sb
+                .from(TABELA_MUNICIPIOS_SUPABASE)
+                .upsert(payload, { onConflict: "municipio" });
+
             if (error) console.error("Erro ao salvar município no Supabase:", error);
         };
 
         const canalSync = sb.channel("chefe-sync")
             .on("postgres_changes", { event: "*", schema: "public", table: "motoristas_eja" }, carregarSupabase)
+            .on("postgres_changes", { event: "*", schema: "public", table: TABELA_MUNICIPIOS_SUPABASE }, carregarSupabase)
             .on("postgres_changes", { event: "*", schema: "public", table: TABELA_ESCOLAS_SUPABASE }, () => carregarEscolasSupabase(sb).then(() => {
                 if (typeof atualizarTelaAtiva === "function") atualizarTelaAtiva();
             }));
