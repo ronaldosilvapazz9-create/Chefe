@@ -2165,6 +2165,9 @@
             if (idx === -1) return;
             const mot = bancoDados.eja.excluidos.splice(idx, 1)[0];
             bancoDados.eja.motoristas.push(mot);
+            if (typeof window.salvarMotoristaSupabase === "function") {
+                window.salvarMotoristaSupabase(mot);
+            }
             persistirAlteracoes();
             renderizarMotoristasEja();
             renderizarExcluidosEja();
@@ -2410,10 +2413,15 @@
                     if (chave) mapaRemoto.set(chave, row);
                 }
 
-                bancoDados.eja.motoristas = bancoDados.eja.motoristas.map((localMot) => {
-                    const row = mapaRemoto.get(String(localMot.id));
+                const idsJaProcessados = new Set();
+
+                // 1. Atualiza os motoristas que já existem na lista local
+                const atualizados = bancoDados.eja.motoristas.map((localMot) => {
+                    const chave = String(localMot.id);
+                    const row = mapaRemoto.get(chave);
                     if (!row) return localMot;
 
+                    idsJaProcessados.add(chave);
                     const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
                     return {
                         ...localMot,
@@ -2423,6 +2431,37 @@
                         cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
                     };
                 });
+
+                // 2. Adiciona os motoristas novos que só existem no Supabase
+                for (const [chave, row] of mapaRemoto.entries()) {
+                    if (idsJaProcessados.has(chave)) continue;
+
+                    const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+                    const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || "SALGUEIRO";
+                    const nome = row.nome || dadosExtra.nome || "MOTORISTA SEM NOME";
+
+                    atualizados.push({
+                        id: chave,
+                        municipio,
+                        nome,
+                        cpf: row.cpf ?? dadosExtra.cpf ?? "",
+                        cidadeUf: dadosExtra.cidadeUf || `${municipio} - PE`,
+                        cidadeTurma: dadosExtra.cidadeTurma || municipio,
+                        proprietarioVeiculo: dadosExtra.proprietarioVeiculo || nome,
+                        demandaMovimentoSocial: dadosExtra.demandaMovimentoSocial || "NÃO",
+                        tiposEstrada: Array.isArray(dadosExtra.tiposEstrada) ? dadosExtra.tiposEstrada : [],
+                        qtdViagensDia: dadosExtra.qtdViagensDia || "1",
+                        turno: dadosExtra.turno || "Noite",
+                        diasLetivos: dadosExtra.diasLetivos || "20",
+                        statusAnexo2: dadosExtra.statusAnexo2 || "Pendente",
+                        status: dadosExtra.status || "Pendente",
+                        anexos: dadosExtra.anexos || {},
+                        docs: dadosExtra.docs || [],
+                        ...dadosExtra
+                    });
+                }
+
+                bancoDados.eja.motoristas = atualizados;
 
                 if (typeof atualizarTelaAtiva === "function") {
                     atualizarTelaAtiva();
