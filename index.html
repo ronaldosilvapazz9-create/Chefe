@@ -2379,5 +2379,13 @@
 
         iniciarNuvem();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const sb = window.supabase.createClient(
+    "https://ufigweaztnvsnwtkpakj.supabase.co",
+    "sb_publishable_x2UsHaokdk4B-Y0P1iDjlQ_UvSQNFXf"
+  );
+  sb.channel("chefe").on("postgres_changes", { event: "*", schema: "public", table: "municipios_pendencias" }, p => console.log(p)).subscribe();
+</script>
 </body>
 </html>
