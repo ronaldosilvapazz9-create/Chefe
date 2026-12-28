@@ -2379,13 +2379,38 @@
 
         iniciarNuvem();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const sb = window.supabase.createClient(
     "https://ufigweaztnvsnwtkpakj.supabase.co",
     "sb_publishable_x2UsHaokdk4B-Y0P1iDjlQ_UvSQNFXf"
   );
-  sb.channel("chefe").on("postgres_changes", { event: "*", schema: "public", table: "municipios_pendencias" }, p => console.log(p)).subscribe();
+
+  async function carregarSupabase() {
+    const { data: municipios } = await sb.from("municipios_pendencias").select("*");
+    const { data: motoristas } = await sb.from("motoristas_eja").select("*");
+    window.dadosSupabase = { municipios: municipios || [], motoristas: motoristas || [] };
+    if (typeof window._aplicarDadosNuvem === "function") {
+      window._aplicarDadosNuvem(window.dadosSupabase);
+    }
+  }
+
+  window.salvarMunicipioSupabase = async function (linha) {
+    const { error } = await sb.from("municipios_pendencias").upsert(linha);
+    if (error) console.error(error);
+  };
+
+  window.salvarMotoristaSupabase = async function (linha) {
+    const { error } = await sb.from("motoristas_eja").upsert(linha);
+    if (error) console.error(error);
+  };
+
+  sb.channel("chefe-sync")
+    .on("postgres_changes", { event: "*", schema: "public", table: "municipios_pendencias" }, carregarSupabase)
+    .on("postgres_changes", { event: "*", schema: "public", table: "motoristas_eja" }, carregarSupabase)
+    .subscribe();
+
+  carregarSupabase();
 </script>
 </body>
 </html>
