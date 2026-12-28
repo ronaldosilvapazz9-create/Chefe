@@ -1791,12 +1791,17 @@
             }).join("");
         }
 
-        function atualizarCampoMotorista(id, campo, valor) {
-            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
-            if (mot) mot[campo] = valor;
-            persistirAlteracoes();
-            mostrarToast("Ficha do motorista atualizada!");
-        }
+      function atualizarCampoMotorista(id, campo, valor) {
+  const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+  if (mot) {
+    mot[campo] = valor;
+    if (typeof salvarMotoristaNoSupabase === "function") {
+      salvarMotoristaNoSupabase(mot);
+    }
+  }
+  persistirAlteracoes();
+  mostrarToast("Ficha do motorista atualizada!");
+}
 
         function toggleEstradaMotorista(id, tipo, marcado) {
             const mot = bancoDados.eja.motoristas.find(m => m.id === id);
@@ -2394,7 +2399,29 @@
       window._aplicarDadosNuvem(window.dadosSupabase);
     }
   }
+async function salvarMotoristaNoSupabase(mot) {
+  if (!mot || !sb) return;
 
+  const idCodigo = String(mot.id ?? mot.codigo_app ?? "");
+  if (!idCodigo) return;
+
+  const payload = {
+    codigo_app: idCodigo,
+    nome: mot.nome ?? "",
+    cpf: mot.cpf ?? null,
+    dados: mot
+  };
+
+  const { error } = await sb
+    .from("motoristas_eja")
+    .upsert(payload, { onConflict: "codigo_app" });
+
+  if (error) {
+    console.error("Erro ao salvar motorista no Supabase:", error);
+  }
+}
+
+window.salvarMotoristaSupabase = salvarMotoristaNoSupabase;
   window.salvarMunicipioSupabase = async function (linha) {
     const { error } = await sb.from("municipios_pendencias").upsert(linha);
     if (error) console.error(error);
