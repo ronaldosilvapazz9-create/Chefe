@@ -632,6 +632,7 @@
     <!-- ==================== LÓGICA PRINCIPAL DO SISTEMA ==================== -->
     <script>
         const SENHA_ACESSO = "Salgueiro";
+        const CHAVE_BACKUP_LOCAL = "chefe_transportes_backup_v1";
 
         const MUNICIPIOS_LISTA = [
             "CEDRO",
@@ -778,6 +779,39 @@
                 .replace(/>/g, "&gt;");
         }
 
+        function salvarBackupLocal() {
+            try {
+                if (!window.bancoDados) return;
+                const copia = JSON.parse(JSON.stringify(window.bancoDados));
+                if (copia.eja?.motoristas) {
+                    copia.eja.motoristas.forEach(m => {
+                        if (m.anexos) Object.values(m.anexos).forEach(a => { if (a) a.dataUrl = null; });
+                        if (m.docs) m.docs.forEach(d => { if (d) d.dataUrl = null; });
+                        if (m.anexo2Arquivo) m.anexo2Arquivo.dataUrl = null;
+                    });
+                }
+                if (copia.eja?.excluidos) {
+                    copia.eja.excluidos.forEach(m => {
+                        if (m.anexos) Object.values(m.anexos).forEach(a => { if (a) a.dataUrl = null; });
+                        if (m.docs) m.docs.forEach(d => { if (d) d.dataUrl = null; });
+                        if (m.anexo2Arquivo) m.anexo2Arquivo.dataUrl = null;
+                    });
+                }
+                localStorage.setItem(CHAVE_BACKUP_LOCAL, JSON.stringify(copia));
+            } catch (e) {
+                console.warn("Backup local ignorado:", e);
+            }
+        }
+
+        function restaurarBackupLocal() {
+            try {
+                const raw = localStorage.getItem(CHAVE_BACKUP_LOCAL);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
         function criarBancoPadrao() {
             const municipios = {};
             MUNICIPIOS_LISTA.forEach(nome => {
@@ -814,6 +848,12 @@
         }
 
         let bancoDados = criarBancoPadrao();
+        const backupInicial = restaurarBackupLocal();
+        if (backupInicial?.eja?.excluidos?.length) {
+            bancoDados.eja.excluidos = backupInicial.eja.excluidos;
+            const idsExc = new Set(bancoDados.eja.excluidos.map(x => String(x.id)));
+            bancoDados.eja.motoristas = bancoDados.eja.motoristas.filter(m => !idsExc.has(String(m.id)));
+        }
         window.bancoDados = bancoDados;
         let municipioAtual = null;
         let escolasExpandidas = {};
@@ -875,11 +915,13 @@
                 m => !m.excluido && !idsExcluidos.has(String(m.id))
             );
             bancoDados.versaoMotoristas = "v5_planilha_oficial_26";
+            salvarBackupLocal();
             atualizarContadoresEja();
             atualizarTelaAtiva();
         };
 
         function persistirAlteracoes() {
+            salvarBackupLocal();
             atualizarContadoresEja();
             if (typeof window._salvarNaNuvem === "function") {
                 window._salvarNaNuvem(bancoDados);
@@ -2257,7 +2299,7 @@
         }
 
         function excluirMotoristaEja(id) {
-            const idx = bancoDados.eja.motoristas.findIndex(m => m.id === id);
+            const idx = bancoDados.eja.motoristas.findIndex(m => String(m.id) === String(id));
             if (idx === -1) return;
             const mot = bancoDados.eja.motoristas[idx];
             abrirConfirm("Excluir Motorista", `Deseja excluir ${mot.nome} (${mot.municipio})? Ele será removido da lista ativa e movido para "Motoristas Excluídos" com opção de restauração.`, async () => {
@@ -2684,20 +2726,51 @@
                 if (!Array.isArray(window.bancoDados.eja.excluidos)) {
                     window.bancoDados.eja.excluidos = [];
                 }
+
+                const backup = restaurarBackupLocal();
+                if (backup?.eja?.excluidos?.length) {
+                    const mapaExc = new Map();
+                    for (const item of [...window.bancoDados.eja.excluidos, ...backup.eja.excluidos]) {
+                        if (item?.id != null) mapaExc.set(String(item.id), { ...item, excluido: true });
+                    }
+                    window.bancoDados.eja.excluidos = Array.from(mapaExc.values());
+                }
+
                 const idsExcluidos = new Set(window.bancoDados.eja.excluidos.map(m => String(m.id)));
+
+                // Base sempre começa pelos 26 oficiais + backup local (nunca apaga só porque não está no Supabase)
+                const mapaAtivos = new Map();
+                for (const oficial of MOTORISTAS_EJA_OFICIAIS) {
+                    const chave = String(oficial.id);
+                    if (!idsExcluidos.has(chave)) {
+                        mapaAtivos.set(chave, { ...oficial });
+                    }
+                }
+                if (backup?.eja?.motoristas) {
+                    for (const m of backup.eja.motoristas) {
+                        const chave = String(m.id);
+                        if (m.excluido || idsExcluidos.has(chave)) continue;
+                        mapaAtivos.set(chave, { ...(mapaAtivos.get(chave) || {}), ...m });
+                    }
+                }
+                for (const m of (window.bancoDados.eja.motoristas || [])) {
+                    const chave = String(m.id);
+                    if (m.excluido || idsExcluidos.has(chave)) continue;
+                    mapaAtivos.set(chave, { ...(mapaAtivos.get(chave) || {}), ...m });
+                }
 
                 const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
                 if (error) {
                     console.error("Erro ao carregar motoristas_eja:", error);
-                } else if (Array.isArray(motoristas) && window.bancoDados?.eja?.motoristas) {
-                    const mapaRemoto = new Map();
+                } else if (Array.isArray(motoristas)) {
                     for (const row of motoristas) {
                         const chave = String(row.codigo_app ?? row.id ?? "").trim();
                         if (!chave) continue;
                         const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+
                         if (dadosExtra.excluido || idsExcluidos.has(chave)) {
-                            const jaNaLixeira = window.bancoDados.eja.excluidos.some(x => String(x.id) === chave);
-                            if (!jaNaLixeira) {
+                            mapaAtivos.delete(chave);
+                            if (!window.bancoDados.eja.excluidos.some(x => String(x.id) === chave)) {
                                 window.bancoDados.eja.excluidos.unshift({
                                     ...dadosExtra,
                                     id: chave,
@@ -2710,65 +2783,25 @@
                             }
                             continue;
                         }
-                        mapaRemoto.set(chave, row);
-                    }
 
-                    const idsJaProcessados = new Set();
-                    const listaFinal = [];
+                        const anterior = mapaAtivos.get(chave) || {};
+                        const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || anterior.municipio || "SALGUEIRO";
+                        const nome = row.nome || dadosExtra.nome || anterior.nome || "MOTORISTA SEM NOME";
 
-                    for (const localMot of window.bancoDados.eja.motoristas) {
-                        const chave = String(localMot.id).trim();
-                        if (localMot.excluido || idsExcluidos.has(chave)) continue;
-
-                        const row = mapaRemoto.get(chave);
-                        if (!row) {
-                            // Se já existe no banco remoto alguma vez e foi deletado, não reintroduz; mantém apenas se não veio nada do banco
-                            if (motoristas.length === 0) listaFinal.push(localMot);
-                            continue;
-                        }
-
-                        idsJaProcessados.add(chave);
-                        const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
-                        listaFinal.push({
-                            ...localMot,
+                        mapaAtivos.set(chave, {
+                            ...anterior,
                             ...dadosExtra,
-                            id: localMot.id,
-                            nome: row.nome || dadosExtra.nome || localMot.nome,
-                            cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
-                        });
-                    }
-
-                    for (const [chave, row] of mapaRemoto.entries()) {
-                        if (idsJaProcessados.has(chave) || idsExcluidos.has(chave)) continue;
-
-                        const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
-                        const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || "SALGUEIRO";
-                        const nome = row.nome || dadosExtra.nome || "MOTORISTA SEM NOME";
-
-                        listaFinal.push({
                             id: chave,
                             municipio,
                             nome,
-                            cpf: row.cpf ?? dadosExtra.cpf ?? "",
-                            cidadeUf: dadosExtra.cidadeUf || `${municipio} - PE`,
-                            cidadeTurma: dadosExtra.cidadeTurma || municipio,
-                            proprietarioVeiculo: dadosExtra.proprietarioVeiculo || nome,
-                            demandaMovimentoSocial: dadosExtra.demandaMovimentoSocial || "NÃO",
-                            tiposEstrada: Array.isArray(dadosExtra.tiposEstrada) ? dadosExtra.tiposEstrada : [],
-                            qtdViagensDia: dadosExtra.qtdViagensDia || "1",
-                            turno: dadosExtra.turno || "Noite",
-                            diasLetivos: dadosExtra.diasLetivos || "20",
-                            statusAnexo2: dadosExtra.statusAnexo2 || "Pendente",
-                            status: dadosExtra.status || "Pendente",
-                            excluido: false,
-                            anexos: dadosExtra.anexos || {},
-                            docs: dadosExtra.docs || [],
-                            ...dadosExtra
+                            cpf: row.cpf ?? dadosExtra.cpf ?? anterior.cpf ?? "",
+                            excluido: false
                         });
                     }
-
-                    window.bancoDados.eja.motoristas = listaFinal;
                 }
+
+                window.bancoDados.eja.motoristas = Array.from(mapaAtivos.values());
+                salvarBackupLocal();
 
                 await carregarMunicipiosSupabase(sb);
                 await carregarEscolasSupabase(sb);
