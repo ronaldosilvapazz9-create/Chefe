@@ -821,6 +821,9 @@
             if (!dadosRemotos || typeof dadosRemotos !== "object" || Array.isArray(dadosRemotos)) return;
             if (!dadosRemotos.municipios || typeof dadosRemotos.municipios !== "object" || Array.isArray(dadosRemotos.municipios)) return;
 
+            const excluidosLocais = Array.isArray(bancoDados?.eja?.excluidos) ? bancoDados.eja.excluidos : [];
+            const excluidosRemotos = Array.isArray(dadosRemotos?.eja?.excluidos) ? dadosRemotos.eja.excluidos : [];
+
             bancoDados = dadosRemotos;
             window.bancoDados = bancoDados;
             MUNICIPIOS_LISTA.forEach(m => {
@@ -834,12 +837,24 @@
             if (!bancoDados.eja || !Array.isArray(bancoDados.eja.motoristas)) {
                 bancoDados.eja = criarBancoPadrao().eja;
             }
-            if (!Array.isArray(bancoDados.eja.excluidos)) {
-                bancoDados.eja.excluidos = [];
+
+            const mapaExcluidos = new Map();
+            for (const item of [...excluidosLocais, ...excluidosRemotos]) {
+                if (!item || item.id == null) continue;
+                const chave = String(item.id);
+                const anterior = mapaExcluidos.get(chave);
+                const dataAtual = Date.parse(item.excluidoEm || 0) || 0;
+                const dataAnt = Date.parse(anterior?.excluidoEm || 0) || 0;
+                if (!anterior || dataAtual >= dataAnt) {
+                    mapaExcluidos.set(chave, { ...anterior, ...item, excluido: true });
+                }
             }
-            // Garante que nenhum motorista já excluído permaneça na lista ativa
-            const idsExcluidos = new Set((bancoDados.eja.excluidos || []).map(x => String(x.id)));
-            bancoDados.eja.motoristas = (bancoDados.eja.motoristas || []).filter(m => !m.excluido && !idsExcluidos.has(String(m.id)));
+            bancoDados.eja.excluidos = Array.from(mapaExcluidos.values());
+
+            const idsExcluidos = new Set(bancoDados.eja.excluidos.map(x => String(x.id)));
+            bancoDados.eja.motoristas = (bancoDados.eja.motoristas || []).filter(
+                m => !m.excluido && !idsExcluidos.has(String(m.id))
+            );
             bancoDados.versaoMotoristas = "v5_planilha_oficial_26";
             atualizarContadoresEja();
             atualizarTelaAtiva();
@@ -2226,15 +2241,20 @@
                 bancoDados.eja.excluidos = bancoDados.eja.excluidos.filter(x => String(x.id) !== String(id));
                 bancoDados.eja.excluidos.unshift(registroExcluido);
 
-                if (typeof window.excluirMotoristaSupabase === "function") {
-                    await window.excluirMotoristaSupabase(registroExcluido);
-                }
-
-                persistirAlteracoes();
+                // Atualiza a tela imediatamente antes da rede
+                atualizarContadoresEja();
                 renderizarMotoristasEja();
                 renderizarAnexo2Eja();
                 renderizarExcluidosEja();
+                persistirAlteracoes();
                 mostrarToast("Motorista excluído e movido para Motoristas Excluídos.", "🚫");
+
+                if (typeof window.excluirMotoristaSupabase === "function") {
+                    const ok = await window.excluirMotoristaSupabase(registroExcluido);
+                    if (ok === false) {
+                        mostrarToast("Movido local/nuvem, mas o Supabase bloqueou o DELETE (verifique RLS).", "⚠️");
+                    }
+                }
             });
         }
 
@@ -2753,9 +2773,9 @@
         window.salvarMotoristaSupabase = salvarMotoristaNoSupabase;
 
         window.excluirMotoristaSupabase = async function (mot) {
-            if (!mot || !sb) return;
+            if (!mot || !sb) return false;
             const idCodigo = String(mot.id ?? mot.codigo_app ?? "");
-            if (!idCodigo) return;
+            if (!idCodigo) return false;
 
             const { error } = await sb
                 .from("motoristas_eja")
@@ -2764,7 +2784,9 @@
 
             if (error) {
                 console.error("Erro ao excluir motorista no Supabase:", error);
+                return false;
             }
+            return true;
         };
 
         window.salvarMunicipioSupabase = async function (linha) {
