@@ -647,6 +647,7 @@
     <script>
         const SENHA_ACESSO = "Salgueiro";
         const CHAVE_BACKUP_LOCAL = "chefe_transportes_backup_v1";
+        const CHAVE_ESCOLAS_EXCLUIDAS = "chefe_transportes_escolas_excluidas_v1";
 
         const MUNICIPIOS_LISTA = [
             "CEDRO",
@@ -734,59 +735,17 @@
             { id: "mot-26", municipio: "SERRITA", nome: "JOSÉ BEZERRA DA SILVA" }
         ].map(m => ({
             ...m,
-            mei: "",
-            cnh: "",
-            categoriaCnh: "",
-            rg: "",
-            orgaoExpedidor: "",
-            telefone: "",
-            cpf: "",
-            endereco: "",
-            cidadeUf: `${m.municipio} - PE`,
-            tipoVeiculo: "",
-            marca: "",
-            modelo: "",
-            anoFabricacao: "",
-            placa: "",
-            crlv: "",
-            crlvDataExp: "",
-            capacidadeLotacao: "",
-            proprietarioVeiculo: m.nome,
-            escolaCertificadora: "",
-            anexoEscola: "",
-            codigoInep: "",
-            cidadeTurma: m.municipio,
-            turma: "",
-            eixo: "",
-            demandaMovimentoSocial: "NÃO",
-            qualMovimentoSocial: "",
-            numEstudantes: "",
-            kmIdaVolta: "",
-            origem: "",
-            destino: "",
-            horarioInicio: "",
-            horarioTermino: "",
-            percursoLocalidades: "",
-            tiposEstrada: [],
-            qtdViagensDia: "1",
-            valorKm: "",
-            valorUnitarioViagem: "",
-            valorTotal67Dias: "",
-            obs: "",
-            escola: "",
-            rota: "",
-            turno: "Noite",
-            diasLetivos: "20",
-            kmDia: "",
-            statusAnexo2: "Pendente",
-            anexo2Arquivo: null,
-            status: "Pendente",
-            inativo: false,
-            inativoEm: null,
-            inativoPor: null,
-            excluido: false,
-            anexos: {},
-            docs: []
+            mei: "", cnh: "", categoriaCnh: "", rg: "", orgaoExpedidor: "", telefone: "", cpf: "",
+            endereco: "", cidadeUf: `${m.municipio} - PE`, tipoVeiculo: "", marca: "", modelo: "",
+            anoFabricacao: "", placa: "", crlv: "", crlvDataExp: "", capacidadeLotacao: "",
+            proprietarioVeiculo: m.nome, escolaCertificadora: "", anexoEscola: "", codigoInep: "",
+            cidadeTurma: m.municipio, turma: "", eixo: "", demandaMovimentoSocial: "NÃO",
+            qualMovimentoSocial: "", numEstudantes: "", kmIdaVolta: "", origem: "", destino: "",
+            horarioInicio: "", horarioTermino: "", percursoLocalidades: "", tiposEstrada: [],
+            qtdViagensDia: "1", valorKm: "", valorUnitarioViagem: "", valorTotal67Dias: "",
+            obs: "", escola: "", rota: "", turno: "Noite", diasLetivos: "20", kmDia: "",
+            statusAnexo2: "Pendente", anexo2Arquivo: null, status: "Pendente", inativo: false,
+            inativoEm: null, inativoPor: null, excluido: false, anexos: {}, docs: []
         }));
 
         function escAttr(str) {
@@ -795,6 +754,38 @@
                 .replace(/"/g, "&quot;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;");
+        }
+
+        function carregarEscolasExcluidas() {
+            try {
+                const raw = localStorage.getItem(CHAVE_ESCOLAS_EXCLUIDAS);
+                const arr = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(arr) ? arr.map(String) : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        function salvarEscolasExcluidas(setIds) {
+            try {
+                localStorage.setItem(CHAVE_ESCOLAS_EXCLUIDAS, JSON.stringify(Array.from(setIds)));
+            } catch (e) {}
+        }
+
+        function marcarEscolaExcluida(municipio, escola) {
+            const setIds = carregarEscolasExcluidas();
+            const mun = String(municipio || "").trim().toUpperCase();
+            if (escola?.id) setIds.add(`${mun}::${String(escola.id).trim()}`);
+            if (escola?.inep) setIds.add(`${mun}::INEP:${String(escola.inep).trim()}`);
+            salvarEscolasExcluidas(setIds);
+        }
+
+        function escolaEstaExcluida(municipio, escola) {
+            const setIds = carregarEscolasExcluidas();
+            const mun = String(municipio || "").trim().toUpperCase();
+            if (escola?.id && setIds.has(`${mun}::${String(escola.id).trim()}`)) return true;
+            if (escola?.inep && setIds.has(`${mun}::INEP:${String(escola.inep).trim()}`)) return true;
+            return false;
         }
 
         function salvarBackupLocal() {
@@ -834,19 +825,9 @@
             const municipios = {};
             MUNICIPIOS_LISTA.forEach(nome => {
                 municipios[nome] = {
-                    prefeito: "",
-                    secretario: "",
-                    coordTransporte: "",
-                    telefone: "",
-                    email: "",
-                    statusConvenio: "Regular / Ativo",
-                    qtdAlunos: "",
-                    qtdRotas: "",
-                    valorRepasse: "",
-                    obs: "",
-                    anexo3: null,
-                    documentos: [],
-                    demandas: [],
+                    prefeito: "", secretario: "", coordTransporte: "", telefone: "", email: "",
+                    statusConvenio: "Regular / Ativo", qtdAlunos: "", qtdRotas: "", valorRepasse: "",
+                    obs: "", anexo3: null, documentos: [], demandas: [],
                     escolas: JSON.parse(JSON.stringify(ESCOLAS_INICIAIS[nome] || []))
                 };
             });
@@ -867,15 +848,21 @@
 
         let bancoDados = criarBancoPadrao();
         const backupInicial = restaurarBackupLocal();
+        if (backupInicial?.municipios) {
+            MUNICIPIOS_LISTA.forEach(mun => {
+                const escBackup = backupInicial.municipios[mun]?.escolas;
+                if (Array.isArray(escBackup)) {
+                    bancoDados.municipios[mun].escolas = escBackup.filter(e => !escolaEstaExcluida(mun, e));
+                }
+            });
+        }
         if (backupInicial?.eja?.motoristas?.length) {
             const mapaBase = new Map(bancoDados.eja.motoristas.map(m => [String(m.id), m]));
             for (const m of backupInicial.eja.motoristas) {
                 const chave = String(m.id);
                 mapaBase.set(chave, {
-                    ...(mapaBase.get(chave) || {}),
-                    ...m,
-                    inativo: Boolean(m.inativo ?? m.excluido ?? false),
-                    excluido: false
+                    ...(mapaBase.get(chave) || {}), ...m,
+                    inativo: Boolean(m.inativo ?? m.excluido ?? false), excluido: false
                 });
             }
             bancoDados.eja.motoristas = Array.from(mapaBase.values());
@@ -885,11 +872,8 @@
             for (const item of backupInicial.eja.excluidos) {
                 const chave = String(item.id);
                 mapaBase.set(chave, {
-                    ...(mapaBase.get(chave) || {}),
-                    ...item,
-                    inativo: true,
-                    inativoEm: item.inativoEm || item.excluidoEm || new Date().toISOString(),
-                    excluido: false
+                    ...(mapaBase.get(chave) || {}), ...item,
+                    inativo: true, inativoEm: item.inativoEm || item.excluidoEm || new Date().toISOString(), excluido: false
                 });
             }
             bancoDados.eja.motoristas = Array.from(mapaBase.values());
@@ -949,6 +933,7 @@
                 if (!Array.isArray(bancoDados.municipios[m].escolas)) {
                     bancoDados.municipios[m].escolas = JSON.parse(JSON.stringify(ESCOLAS_INICIAIS[m] || []));
                 }
+                bancoDados.municipios[m].escolas = bancoDados.municipios[m].escolas.filter(e => !escolaEstaExcluida(m, e));
             });
             if (!bancoDados.eja || !Array.isArray(bancoDados.eja.motoristas)) {
                 bancoDados.eja = criarBancoPadrao().eja;
@@ -958,8 +943,7 @@
                 const local = inativosLocais.get(String(m.id));
                 const inativo = Boolean(m.inativo ?? m.excluido ?? local?.inativo ?? false);
                 return {
-                    ...m,
-                    inativo,
+                    ...m, inativo,
                     inativoEm: m.inativoEm || local?.inativoEm || null,
                     inativoPor: m.inativoPor || local?.inativoPor || null,
                     excluido: false
@@ -999,12 +983,8 @@
             document.getElementById("texto-tema").textContent = temaAtual === "dia" ? "Perfil Noite" : "Perfil Dia";
         }
 
-        function abrirModalAndroid() {
-            document.getElementById("modal-android").classList.remove("hidden");
-        }
-        function fecharModalAndroid() {
-            document.getElementById("modal-android").classList.add("hidden");
-        }
+        function abrirModalAndroid() { document.getElementById("modal-android").classList.remove("hidden"); }
+        function fecharModalAndroid() { document.getElementById("modal-android").classList.add("hidden"); }
 
         let _acaoConfirm = null;
         function abrirConfirm(titulo, texto, callback) {
@@ -1214,6 +1194,35 @@
             renderizarEscolasDoMunicipio();
         }
 
+        function excluirEscolaMunicipio(idx) {
+            const munNome = municipioAtual;
+            const mun = bancoDados.municipios?.[munNome];
+            if (!mun || !Array.isArray(mun.escolas)) return;
+            const escola = mun.escolas[idx];
+            if (!escola) return;
+
+            abrirConfirm(
+                "Excluir Escola Estadual",
+                `Deseja realmente excluir a escola "${escola.nome}" (INEP ${escola.inep || "-"}) de ${munNome}?`,
+                async () => {
+                    marcarEscolaExcluida(munNome, escola);
+                    delete escolasExpandidas[escola.id];
+                    mun.escolas.splice(idx, 1);
+
+                    if (typeof window.excluirEscolaSupabase === "function") {
+                        await window.excluirEscolaSupabase(munNome, escola);
+                    }
+                    if (typeof window.salvarMunicipioSupabase === "function") {
+                        await window.salvarMunicipioSupabase({ municipio: munNome, dados: mun });
+                    }
+
+                    persistirAlteracoes();
+                    renderizarMunicipio(munNome);
+                    mostrarToast(`Escola "${escola.nome}" excluída.`, "🗑️");
+                }
+            );
+        }
+
         function renderizarEscolasDoMunicipio() {
             const mun = bancoDados.municipios[municipioAtual];
             const lista = document.getElementById("lista-escolas-municipio");
@@ -1242,14 +1251,17 @@
                                     <p class="text-xs text-slate-500">Gestor(a): <strong class="text-slate-700">${escAttr(esc.gestor || 'Não informado')}</strong> • ${escAttr(esc.telGestor || '')}</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2 self-end sm:self-center">
+                            <div class="flex items-center gap-2 self-end sm:self-center flex-wrap" onclick="event.stopPropagation()">
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${qtdAnexos > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
                                     📎 ${qtdAnexos} Anexo(s)
                                 </span>
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isPcd ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}">
                                     PCD: ${isPcd ? 'SIM' : 'NÃO'}
                                 </span>
-                                <button type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                                <button type="button" onclick="excluirEscolaMunicipio(${idx})" class="px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition" title="Excluir escola">
+                                    🗑 Excluir
+                                </button>
+                                <button type="button" onclick="alternarExpandirEscola('${esc.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
                                     ${aberta ? '▲ Minimizar' : '▼ Expandir'}
                                 </button>
                             </div>
@@ -1347,12 +1359,8 @@
             }).join("");
         }
 
-        function abrirFormNovaEscola() {
-            document.getElementById("box-nova-escola").classList.remove("hidden");
-        }
-        function fecharFormNovaEscola() {
-            document.getElementById("box-nova-escola").classList.add("hidden");
-        }
+        function abrirFormNovaEscola() { document.getElementById("box-nova-escola").classList.remove("hidden"); }
+        function fecharFormNovaEscola() { document.getElementById("box-nova-escola").classList.add("hidden"); }
 
         function salvarNovaEscola() {
             const nome = document.getElementById("nova-esc-nome").value.trim().toUpperCase();
@@ -1362,17 +1370,14 @@
                 return;
             }
             const novaEscola = {
-                id: "esc-" + Date.now(),
-                inep,
-                nome,
+                id: "esc-" + Date.now(), inep, nome,
                 gestor: document.getElementById("nova-esc-gestor").value.trim().toUpperCase(),
                 telGestor: document.getElementById("nova-esc-tel-gestor").value.trim(),
                 adjunto: document.getElementById("nova-esc-adjunto").value.trim().toUpperCase(),
                 telAdjunto: document.getElementById("nova-esc-tel-adjunto").value.trim(),
                 emailInst: document.getElementById("nova-esc-email-inst").value.trim(),
                 emailPessoal: document.getElementById("nova-esc-email-pessoal").value.trim(),
-                pcd: "NAO",
-                anexos: {}
+                pcd: "NAO", anexos: {}
             };
             bancoDados.municipios[municipioAtual].escolas.push(novaEscola);
             escolasExpandidas[novaEscola.id] = true;
@@ -1447,11 +1452,7 @@
                     mun.anexo3 = objArquivo;
                 } else {
                     if (!mun.documentos) mun.documentos = [];
-                    mun.documentos.unshift({
-                        id: "doc-" + Date.now(),
-                        titulo: tituloCustom || objArquivo.nome,
-                        ...objArquivo
-                    });
+                    mun.documentos.unshift({ id: "doc-" + Date.now(), titulo: tituloCustom || objArquivo.nome, ...objArquivo });
                     if (document.getElementById("titulo-doc-municipio")) {
                         document.getElementById("titulo-doc-municipio").value = "";
                     }
@@ -1526,12 +1527,7 @@
             const texto = input.value.trim();
             if (!texto) return;
             const mun = bancoDados.municipios[municipioAtual];
-            mun.demandas.unshift({
-                id: "dem-" + Date.now(),
-                texto,
-                data: new Date().toLocaleDateString("pt-BR"),
-                resolvida: false
-            });
+            mun.demandas.unshift({ id: "dem-" + Date.now(), texto, data: new Date().toLocaleDateString("pt-BR"), resolvida: false });
             input.value = "";
             if (typeof window.salvarMunicipioSupabase === "function") {
                 window.salvarMunicipioSupabase({ municipio: municipioAtual, dados: mun });
@@ -1606,9 +1602,7 @@
         }
 
         function expandirTodosMotoristas(abrir) {
-            (bancoDados.eja.motoristas || []).forEach(m => {
-                motoristasExpandidos[m.id] = abrir;
-            });
+            (bancoDados.eja.motoristas || []).forEach(m => { motoristasExpandidos[m.id] = abrir; });
             renderizarMotoristasEja();
         }
 
@@ -1664,18 +1658,12 @@
             }
 
             const slotsDocsMotorista = [
-                { key: "anexo1", label: "Anexo I" },
-                { key: "anexo2", label: "Anexo II" },
-                { key: "anexo3", label: "Anexo III" },
-                { key: "anexo8", label: "Anexo VIII" },
-                { key: "cnh", label: "CNH do Motorista" },
-                { key: "crlv", label: "Documento Veículo (CRLV)" },
-                { key: "rg", label: "RG" },
-                { key: "comprovanteResidencia", label: "Comprovante de Residência" },
-                { key: "fotosVeiculo", label: "Fotos do Veículo" },
-                { key: "cursoCondutor", label: "Curso de Condutor" },
-                { key: "fiscalizacaoRota", label: "Fiscalização de Rota" },
-                { key: "proposta", label: "Proposta" }
+                { key: "anexo1", label: "Anexo I" }, { key: "anexo2", label: "Anexo II" },
+                { key: "anexo3", label: "Anexo III" }, { key: "anexo8", label: "Anexo VIII" },
+                { key: "cnh", label: "CNH do Motorista" }, { key: "crlv", label: "Documento Veículo (CRLV)" },
+                { key: "rg", label: "RG" }, { key: "comprovanteResidencia", label: "Comprovante de Residência" },
+                { key: "fotosVeiculo", label: "Fotos do Veículo" }, { key: "cursoCondutor", label: "Curso de Condutor" },
+                { key: "fiscalizacaoRota", label: "Fiscalização de Rota" }, { key: "proposta", label: "Proposta" }
             ];
 
             const opcoesEstradas = ["asfalto", "terraplanagem", "barro", "vicinais", "outros"];
@@ -2006,9 +1994,7 @@
             if (!mot) return;
             mot.escolaCertificadora = valor;
             mot.escola = valor;
-            if (typeof window.salvarMotoristaSupabase === "function") {
-                window.salvarMotoristaSupabase(mot);
-            }
+            if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
             persistirAlteracoes();
             mostrarToast("Ficha do motorista atualizada!");
         }
@@ -2017,9 +2003,7 @@
             const mot = bancoDados.eja.motoristas.find(m => m.id === id);
             if (mot) {
                 mot[campo] = valor;
-                if (typeof window.salvarMotoristaSupabase === "function") {
-                    window.salvarMotoristaSupabase(mot);
-                }
+                if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
             }
             persistirAlteracoes();
             mostrarToast("Ficha do motorista atualizada!");
@@ -2029,14 +2013,9 @@
             const mot = bancoDados.eja.motoristas.find(m => m.id === id);
             if (!mot) return;
             if (!Array.isArray(mot.tiposEstrada)) mot.tiposEstrada = [];
-            if (marcado && !mot.tiposEstrada.includes(tipo)) {
-                mot.tiposEstrada.push(tipo);
-            } else if (!marcado) {
-                mot.tiposEstrada = mot.tiposEstrada.filter(t => t !== tipo);
-            }
-            if (typeof window.salvarMotoristaSupabase === "function") {
-                window.salvarMotoristaSupabase(mot);
-            }
+            if (marcado && !mot.tiposEstrada.includes(tipo)) mot.tiposEstrada.push(tipo);
+            else if (!marcado) mot.tiposEstrada = mot.tiposEstrada.filter(t => t !== tipo);
+            if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
             persistirAlteracoes();
         }
 
@@ -2057,9 +2036,7 @@
                 mot.valorTotal67Dias = total67.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 renderizarMotoristasEja();
             }
-            if (typeof window.salvarMotoristaSupabase === "function") {
-                window.salvarMotoristaSupabase(mot);
-            }
+            if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
             persistirAlteracoes();
             mostrarToast("Valores calculados e salvos!");
         }
@@ -2075,27 +2052,22 @@
                 return;
             }
             win.document.write(`
-                <html>
-                <head>
-                    <title>Anexo 2 - Cadastro Motorista - ${escAttr(m.nome)}</title>
-                    <style>
-                        body { font-family: Arial, sans-serif; font-size: 11px; color: #000; padding: 20px; line-height: 1.35; }
-                        .header { text-align: center; font-weight: bold; margin-bottom: 10px; }
-                        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-                        td, th { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
-                        .sec-title { background: #e2e8f0; font-weight: bold; padding: 5px 7px; border: 1px solid #000; border-bottom: none; margin-top: 8px; }
-                        .assinaturas { margin-top: 35px; display: flex; justify-content: space-between; text-align: center; gap: 15px; }
-                        .ass-box { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 10px; }
-                    </style>
-                </head>
-                <body>
+                <html><head><title>Anexo 2 - Cadastro Motorista - ${escAttr(m.nome)}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 11px; color: #000; padding: 20px; line-height: 1.35; }
+                    .header { text-align: center; font-weight: bold; margin-bottom: 10px; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+                    td, th { border: 1px solid #000; padding: 5px 7px; vertical-align: top; }
+                    .sec-title { background: #e2e8f0; font-weight: bold; padding: 5px 7px; border: 1px solid #000; border-bottom: none; margin-top: 8px; }
+                    .assinaturas { margin-top: 35px; display: flex; justify-content: space-between; text-align: center; gap: 15px; }
+                    .ass-box { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 10px; }
+                </style></head><body>
                     <div class="header">
                         SECRETARIA DE EDUCAÇÃO DO ESTADO - SEE<br>
                         SUPERINTENDÊNCIA DE ORGANIZAÇÃO DA REDE ESCOLAR – SUORG / GERÊNCIA DE TRANSPORTE ESCOLAR - GTRAE<br>
                         GERÊNCIA REGIONAL DE EDUCAÇÃO SERTÃO CENTRAL — ANEXO 2<br>
                         <u>FORMULÁRIO DE CADASTRO DE MOTORISTA — TRANSPORTE ESCOLAR DO CAMPO</u>
                     </div>
-
                     <div class="sec-title">1 – DADOS DO MOTORISTA:</div>
                     <table>
                         <tr><td colspan="4"><strong>Nome Completo do Motorista:</strong> ${escAttr(m.nome || '')}</td></tr>
@@ -2106,7 +2078,6 @@
                         <tr><td colspan="4"><strong>Endereço completo:</strong> ${escAttr(m.endereco || '')}</td></tr>
                         <tr><td colspan="4"><strong>Cidade/UF:</strong> ${escAttr(m.cidadeUf || (m.municipio + ' - PE'))}</td></tr>
                     </table>
-
                     <div class="sec-title">2 – DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR:</div>
                     <table>
                         <tr><td colspan="4"><strong>Tipo de Veículo:</strong> ${escAttr(m.tipoVeiculo || '')}</td></tr>
@@ -2116,7 +2087,6 @@
                         <tr><td colspan="4"><strong>** Capacidade Máxima de Lotação de estudantes:</strong> ${escAttr(m.capacidadeLotacao || '')}</td></tr>
                         <tr><td colspan="4"><strong>Nome Completo do Proprietário do Veículo:</strong> ${escAttr(m.proprietarioVeiculo || '')}</td></tr>
                     </table>
-
                     <div class="sec-title">3 – DADOS DA TURMA:</div>
                     <table>
                         <tr><td colspan="4"><strong>DESCRIÇÃO DA ESCOLA E OUTROS</strong></td></tr>
@@ -2154,29 +2124,24 @@
                         <tr><td colspan="2"><strong>Valor Total Estimado das Viagens para 67 dias letivos em R$:</strong></td><td colspan="2">${escAttr(m.valorTotal67Dias || '')}</td></tr>
                         <tr><td colspan="4"><strong>OBSERVAÇÕES IMPORTANTES:</strong><br>${escAttr(m.obs || '')}</td></tr>
                     </table>
-
                     <p style="font-size: 9.5px; text-align: justify;">
                         Declaro estar ciente de minhas responsabilidades legais, em especial no que se refere ao cumprimento das normas de trânsito para o Transporte Escolar, bem como sobre os valores a serem pagos após a execução do serviço. Também declaro que tenho ciência que os custos com combustível e manutenção do veículo são de minha inteira responsabilidade, assim como que sobre valor bruto de cada parcela incidirá os descontos legais de impostos.
                     </p>
                     <p style="text-align: right; margin-top: 15px;">${escAttr(m.municipio)} - PE, _____ de ______________ de 2026.</p>
-
                     <div class="assinaturas">
                         <div class="ass-box">Assinatura do Motorista</div>
                         <div class="ass-box">Gerente da Regional / Matrícula</div>
                         <div class="ass-box">Coordenador(a) do Transporte / Matrícula</div>
                     </div>
                     <script>window.onload = () => window.print();<\/script>
-                </body>
-                </html>
+                </body></html>
             `);
             win.document.close();
         }
 
         function renderizarAnexo2Eja() {
             const mesSelect = document.getElementById("anexo2-mes-ref");
-            if (mesSelect && bancoDados.eja.mesReferenciaAnexo2) {
-                mesSelect.value = bancoDados.eja.mesReferenciaAnexo2;
-            }
+            if (mesSelect && bancoDados.eja.mesReferenciaAnexo2) mesSelect.value = bancoDados.eja.mesReferenciaAnexo2;
             const filtroMun = document.getElementById("filtro-anexo2-municipio")?.value || "TODOS";
             const tbody = document.getElementById("tabela-anexo2-motoristas");
             if (tbody) {
@@ -2242,9 +2207,7 @@
                 if (mot) {
                     mot.anexo2Arquivo = objArquivo;
                     mot.statusAnexo2 = "Assinado OK";
-                    if (typeof window.salvarMotoristaSupabase === "function") {
-                        window.salvarMotoristaSupabase(mot);
-                    }
+                    if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
                 }
                 persistirAlteracoes();
                 renderizarAnexo2Eja();
@@ -2293,31 +2256,17 @@
                 return;
             }
             const novo = {
-                id: "mot-" + Date.now(),
-                municipio,
-                nome,
+                id: "mot-" + Date.now(), municipio, nome,
                 telefone: document.getElementById("novo-mot-tel").value.trim(),
                 placa: document.getElementById("novo-mot-placa").value.trim().toUpperCase(),
                 escola: document.getElementById("novo-mot-escola").value.trim(),
                 escolaCertificadora: document.getElementById("novo-mot-escola").value.trim(),
                 rota: document.getElementById("novo-mot-rota").value.trim(),
                 percursoLocalidades: document.getElementById("novo-mot-rota").value.trim(),
-                cidadeUf: `${municipio} - PE`,
-                cidadeTurma: municipio,
-                proprietarioVeiculo: nome,
-                demandaMovimentoSocial: "NÃO",
-                tiposEstrada: [],
-                qtdViagensDia: "1",
-                turno: "Noite",
-                diasLetivos: "20",
-                statusAnexo2: "Pendente",
-                status: "Pendente",
-                inativo: false,
-                inativoEm: null,
-                inativoPor: null,
-                excluido: false,
-                anexos: {},
-                docs: []
+                cidadeUf: `${municipio} - PE`, cidadeTurma: municipio, proprietarioVeiculo: nome,
+                demandaMovimentoSocial: "NÃO", tiposEstrada: [], qtdViagensDia: "1",
+                turno: "Noite", diasLetivos: "20", statusAnexo2: "Pendente", status: "Pendente",
+                inativo: false, inativoEm: null, inativoPor: null, excluido: false, anexos: {}, docs: []
             };
             bancoDados.eja.motoristas.push(novo);
             motoristasExpandidos[novo.id] = true;
@@ -2325,9 +2274,7 @@
                 document.getElementById(id).value = "";
             });
             document.getElementById("box-novo-motorista").classList.add("hidden");
-            if (typeof window.salvarMotoristaSupabase === "function") {
-                window.salvarMotoristaSupabase(novo);
-            }
+            if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(novo);
             persistirAlteracoes();
             renderizarMotoristasEja();
             mostrarToast("Novo motorista cadastrado!");
@@ -2337,9 +2284,7 @@
             const mot = bancoDados.eja.motoristas.find(m => m.id === id);
             if (mot) {
                 mot.status = novoStatus;
-                if (typeof window.salvarMotoristaSupabase === "function") {
-                    window.salvarMotoristaSupabase(mot);
-                }
+                if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
             }
             persistirAlteracoes();
             renderizarMotoristasEja();
@@ -2353,9 +2298,7 @@
                 if (mot) {
                     if (!mot.anexos) mot.anexos = {};
                     mot.anexos[slotKey] = objArquivo;
-                    if (typeof window.salvarMotoristaSupabase === "function") {
-                        window.salvarMotoristaSupabase(mot);
-                    }
+                    if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
                 }
                 persistirAlteracoes();
                 renderizarMotoristasEja();
@@ -2370,9 +2313,7 @@
                 if (mot) {
                     if (!mot.docs) mot.docs = [];
                     mot.docs.push(objArquivo);
-                    if (typeof window.salvarMotoristaSupabase === "function") {
-                        window.salvarMotoristaSupabase(mot);
-                    }
+                    if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
                 }
                 persistirAlteracoes();
                 renderizarMotoristasEja();
@@ -2391,21 +2332,13 @@
             });
         }
 
-        function excluirMotoristaEja(id) {
-            alternarMotoristaInativo(id);
-        }
+        function excluirMotoristaEja(id) { alternarMotoristaInativo(id); }
 
         function restaurarMotoristaEja(id) {
             const mot = (bancoDados.eja.motoristas || []).find(m => String(m.id) === String(id));
             if (!mot) return;
-            mot.inativo = false;
-            mot.excluido = false;
-            mot.inativoEm = null;
-            mot.dataInativo = null;
-            mot.inativoPor = null;
-            if (typeof window.salvarMotoristaSupabase === "function") {
-                window.salvarMotoristaSupabase(mot);
-            }
+            mot.inativo = false; mot.excluido = false; mot.inativoEm = null; mot.dataInativo = null; mot.inativoPor = null;
+            if (typeof window.salvarMotoristaSupabase === "function") window.salvarMotoristaSupabase(mot);
             persistirAlteracoes();
             renderizarMotoristasEja();
             renderizarAnexo2Eja();
@@ -2481,9 +2414,7 @@
         function dispararDownloadBlob(blob, nomeArquivo) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.href = url;
-            a.download = nomeArquivo;
-            a.click();
+            a.href = url; a.download = nomeArquivo; a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1500);
         }
 
@@ -2495,14 +2426,10 @@
 
             ordemSlots.forEach(k => {
                 const arq = mot.anexos?.[k];
-                if (arq && arq.dataUrl && arq.dataUrl.startsWith("data:application/pdf")) {
-                    pdfsDataUrls.push(arq.dataUrl);
-                }
+                if (arq && arq.dataUrl && arq.dataUrl.startsWith("data:application/pdf")) pdfsDataUrls.push(arq.dataUrl);
             });
             (mot.docs || []).forEach(d => {
-                if (d && d.dataUrl && d.dataUrl.startsWith("data:application/pdf")) {
-                    pdfsDataUrls.push(d.dataUrl);
-                }
+                if (d && d.dataUrl && d.dataUrl.startsWith("data:application/pdf")) pdfsDataUrls.push(d.dataUrl);
             });
 
             if (pdfsDataUrls.length < 2) {
@@ -2521,8 +2448,7 @@
                     paginas.forEach(p => pdfFinal.addPage(p));
                 }
                 const pdfBytes = await pdfFinal.save();
-                const blob = new Blob([pdfBytes], { type: "application/pdf" });
-                dispararDownloadBlob(blob, `Dossie_EJA_${mot.nome.replace(/\s+/g, "_")}.pdf`);
+                dispararDownloadBlob(new Blob([pdfBytes], { type: "application/pdf" }), `Dossie_EJA_${mot.nome.replace(/\s+/g, "_")}.pdf`);
                 mostrarToast(`PDF unificado de ${mot.nome} gerado com sucesso!`, "📑");
             } catch (err) {
                 mostrarToast("Erro ao unificar os PDFs anexados deste motorista.", "❌");
@@ -2546,8 +2472,7 @@
                     paginas.forEach(p => pdfFinal.addPage(p));
                 }
                 const pdfBytes = await pdfFinal.save();
-                const blob = new Blob([pdfBytes], { type: "application/pdf" });
-                dispararDownloadBlob(blob, `Dossie_EJA_${(mot?.nome || "Motorista").replace(/\s+/g, "_")}.pdf`);
+                dispararDownloadBlob(new Blob([pdfBytes], { type: "application/pdf" }), `Dossie_EJA_${(mot?.nome || "Motorista").replace(/\s+/g, "_")}.pdf`);
                 mostrarToast(`PDF unificado de ${mot?.nome || "Motorista"} baixado!`, "📑");
             } catch (err) {
                 mostrarToast("Erro ao unificar PDFs. Verifique se os arquivos são válidos.", "❌");
@@ -2562,17 +2487,12 @@
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfigPadrao = {
-            apiKey: "COLE_SUA_API_KEY_AQUI",
-            authDomain: "SEU_PROJETO.firebaseapp.com",
-            projectId: "SEU_PROJETO",
-            storageBucket: "SEU_PROJETO.appspot.com",
-            messagingSenderId: "000000000000",
-            appId: "1:000000000000:web:000000000000"
+            apiKey: "COLE_SUA_API_KEY_AQUI", authDomain: "SEU_PROJETO.firebaseapp.com",
+            projectId: "SEU_PROJETO", storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "000000000000", appId: "1:000000000000:web:000000000000"
         };
 
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : firebaseConfigPadrao;
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : firebaseConfigPadrao;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'chefe-transportes-gre-sc';
 
         function atualizarIndicadorNuvem(status, detalhe = '') {
@@ -2580,10 +2500,8 @@
             if (!el) return;
             if (status === 'sincronizado') {
                 el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Nuvem Ativa</span>`;
-                el.title = 'Banco de dados conectado em tempo real com toda a equipe';
             } else if (status === 'salvando') {
                 el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span><span>Salvando...</span>`;
-                el.title = 'Enviando alterações para a nuvem...';
             } else {
                 el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>Configurar Nuvem</span>`;
                 el.title = detalhe || 'Configure o firebaseConfig no index.html após subir no GitHub';
@@ -2599,26 +2517,19 @@
                 const app = initializeApp(firebaseConfig);
                 const auth = getAuth(app);
                 const db = getFirestore(app);
-
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
                 }
-
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'sistema_transporte', 'dados_principais');
 
                 window._salvarNaNuvem = async (dados) => {
                     try {
                         atualizarIndicadorNuvem('salvando');
-                        const payload = JSON.parse(JSON.stringify(dados));
-                        await setDoc(docRef, {
-                            payload: JSON.stringify(payload),
-                            atualizadoEm: new Date().toISOString()
-                        });
+                        await setDoc(docRef, { payload: JSON.stringify(JSON.parse(JSON.stringify(dados))), atualizadoEm: new Date().toISOString() });
                         atualizarIndicadorNuvem('sincronizado');
                     } catch (err) {
-                        console.error('Erro ao salvar na nuvem:', err);
                         atualizarIndicadorNuvem('offline', 'Erro de permissão ou tamanho de arquivo no Firestore');
                     }
                 };
@@ -2628,25 +2539,16 @@
                     if (snap.exists() && snap.data().payload) {
                         try {
                             const dadosRemotos = JSON.parse(snap.data().payload);
-                            if (typeof window._aplicarDadosNuvem === 'function') {
-                                window._aplicarDadosNuvem(dadosRemotos);
-                            }
-                        } catch (e) {
-                            console.error('Erro ao ler dados da nuvem:', e);
-                        }
+                            if (typeof window._aplicarDadosNuvem === 'function') window._aplicarDadosNuvem(dadosRemotos);
+                        } catch (e) {}
                     } else if (typeof window._obterDadosLocaisParaNuvem === 'function') {
                         window._salvarNaNuvem(window._obterDadosLocaisParaNuvem());
                     }
-                }, (erro) => {
-                    console.error('Erro no listener da nuvem:', erro);
-                    atualizarIndicadorNuvem('offline', 'Verifique as regras do Firestore e Login Anônimo');
-                });
+                }, () => atualizarIndicadorNuvem('offline', 'Verifique as regras do Firestore e Login Anônimo'));
             } catch (erro) {
-                console.error('Falha ao iniciar Firebase:', erro);
                 atualizarIndicadorNuvem('offline', erro.message);
             }
         }
-
         iniciarNuvem();
     </script>
 
@@ -2675,20 +2577,21 @@
             for (const row of rows) {
                 const mun = String(row.municipio || "").trim().toUpperCase();
                 if (!mun) continue;
-                if (!porMunicipio[mun]) porMunicipio[mun] = [];
-
                 const dados = row.dados && typeof row.dados === "object" ? row.dados : {};
-                porMunicipio[mun].push({
+                const esc = {
                     ...dados,
                     id: dados.id || row.id,
                     inep: dados.inep || row.inep || "",
                     nome: dados.nome || row.nome || "",
                     atualizado_em: row.atualizado_em || dados.atualizado_em || null
-                });
+                };
+                if (escolaEstaExcluida(mun, esc)) continue;
+                if (!porMunicipio[mun]) porMunicipio[mun] = [];
+                porMunicipio[mun].push(esc);
             }
 
             for (const [mun, configMun] of Object.entries(window.bancoDados.municipios)) {
-                const locais = Array.isArray(configMun.escolas) ? configMun.escolas : [];
+                const locais = (Array.isArray(configMun.escolas) ? configMun.escolas : []).filter(e => !escolaEstaExcluida(mun, e));
                 const remotas = porMunicipio[mun] || [];
 
                 const mapa = new Map();
@@ -2710,7 +2613,6 @@
             const { data, error } = await client
                 .from(TABELA_ESCOLAS_SUPABASE)
                 .select("id, municipio, inep, nome, dados, atualizado_em");
-
             if (error) {
                 console.error("Erro ao carregar escolas_municipios:", error);
                 return;
@@ -2723,21 +2625,22 @@
             const { data, error } = await client
                 .from(TABELA_MUNICIPIOS_SUPABASE)
                 .select("municipio, dados");
-
             if (error) {
                 console.error("Erro ao carregar municipios_pendencias:", error);
                 return;
             }
-
             for (const row of (data || [])) {
                 const mun = String(row.municipio || "").trim().toUpperCase();
                 if (!mun || !window.bancoDados.municipios[mun]) continue;
                 const dadosRemotos = row.dados && typeof row.dados === "object" ? row.dados : {};
+                const escolasFiltradas = Array.isArray(dadosRemotos.escolas)
+                    ? dadosRemotos.escolas.filter(e => !escolaEstaExcluida(mun, e))
+                    : null;
                 window.bancoDados.municipios[mun] = {
                     ...window.bancoDados.municipios[mun],
                     ...dadosRemotos,
-                    escolas: Array.isArray(dadosRemotos.escolas) && dadosRemotos.escolas.length > 0
-                        ? dadosRemotos.escolas
+                    escolas: escolasFiltradas && escolasFiltradas.length > 0
+                        ? escolasFiltradas
                         : window.bancoDados.municipios[mun].escolas
                 };
             }
@@ -2745,73 +2648,56 @@
 
         window.salvarEscolaSupabase = async function (municipio, escola) {
             if (!sb || !municipio || !escola) return;
+            const mun = String(municipio).trim().toUpperCase();
+            const idLinha = normalizarIdEscola(mun, escola);
+            const payload = { id: idLinha, municipio: mun, inep: String(escola.inep || ""), nome: String(escola.nome || ""), dados: escola };
+            const { error } = await sb.from(TABELA_ESCOLAS_SUPABASE).upsert(payload, { onConflict: "id" });
+            if (error) console.error("Erro ao salvar escola no Supabase:", error);
+        };
 
+        window.excluirEscolaSupabase = async function (municipio, escola) {
+            if (!sb || !municipio || !escola) return;
             const mun = String(municipio).trim().toUpperCase();
             const idLinha = normalizarIdEscola(mun, escola);
 
-            const payload = {
-                id: idLinha,
-                municipio: mun,
-                inep: String(escola.inep || ""),
-                nome: String(escola.nome || ""),
-                dados: escola
-            };
+            const { error: errId } = await sb.from(TABELA_ESCOLAS_SUPABASE).delete().eq("id", idLinha);
+            if (errId) console.error("Erro ao excluir escola por id no Supabase:", errId);
 
-            const { error } = await sb
-                .from(TABELA_ESCOLAS_SUPABASE)
-                .upsert(payload, { onConflict: "id" });
-
-            if (error) {
-                console.error("Erro ao salvar escola no Supabase:", error);
+            if (escola.inep) {
+                const { error: errInep } = await sb
+                    .from(TABELA_ESCOLAS_SUPABASE)
+                    .delete()
+                    .eq("municipio", mun)
+                    .eq("inep", String(escola.inep));
+                if (errInep) console.error("Erro ao excluir escola por INEP no Supabase:", errInep);
             }
         };
 
         async function carregarSupabase() {
             if (_carregandoSupabase) return;
             _carregandoSupabase = true;
-
             try {
                 if (!window.bancoDados) return;
-                if (!Array.isArray(window.bancoDados.eja.excluidos)) {
-                    window.bancoDados.eja.excluidos = [];
-                }
+                if (!Array.isArray(window.bancoDados.eja.excluidos)) window.bancoDados.eja.excluidos = [];
 
                 const backup = restaurarBackupLocal();
                 const mapaAtivos = new Map();
-
-                for (const oficial of MOTORISTAS_EJA_OFICIAIS) {
-                    mapaAtivos.set(String(oficial.id), { ...oficial });
-                }
+                for (const oficial of MOTORISTAS_EJA_OFICIAIS) mapaAtivos.set(String(oficial.id), { ...oficial });
                 if (backup?.eja?.motoristas) {
                     for (const m of backup.eja.motoristas) {
                         const chave = String(m.id);
-                        mapaAtivos.set(chave, {
-                            ...(mapaAtivos.get(chave) || {}),
-                            ...m,
-                            inativo: Boolean(m.inativo ?? m.excluido ?? false),
-                            excluido: false
-                        });
+                        mapaAtivos.set(chave, { ...(mapaAtivos.get(chave) || {}), ...m, inativo: Boolean(m.inativo ?? m.excluido ?? false), excluido: false });
                     }
                 }
                 if (backup?.eja?.excluidos) {
                     for (const m of backup.eja.excluidos) {
                         const chave = String(m.id);
-                        mapaAtivos.set(chave, {
-                            ...(mapaAtivos.get(chave) || {}),
-                            ...m,
-                            inativo: true,
-                            excluido: false
-                        });
+                        mapaAtivos.set(chave, { ...(mapaAtivos.get(chave) || {}), ...m, inativo: true, excluido: false });
                     }
                 }
                 for (const m of (window.bancoDados.eja.motoristas || [])) {
                     const chave = String(m.id);
-                    mapaAtivos.set(chave, {
-                        ...(mapaAtivos.get(chave) || {}),
-                        ...m,
-                        inativo: Boolean(m.inativo ?? m.excluido ?? false),
-                        excluido: false
-                    });
+                    mapaAtivos.set(chave, { ...(mapaAtivos.get(chave) || {}), ...m, inativo: Boolean(m.inativo ?? m.excluido ?? false), excluido: false });
                 }
 
                 const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
@@ -2826,18 +2712,11 @@
                         const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || anterior.municipio || "SALGUEIRO";
                         const nome = row.nome || dadosExtra.nome || anterior.nome || "MOTORISTA SEM NOME";
                         const inativo = Boolean(dadosExtra.inativo ?? dadosExtra.excluido ?? anterior.inativo ?? false);
-
                         mapaAtivos.set(chave, {
-                            ...anterior,
-                            ...dadosExtra,
-                            id: chave,
-                            municipio,
-                            nome,
+                            ...anterior, ...dadosExtra, id: chave, municipio, nome,
                             cpf: row.cpf ?? dadosExtra.cpf ?? anterior.cpf ?? "",
-                            inativo,
-                            inativoEm: dadosExtra.inativoEm || anterior.inativoEm || null,
-                            inativoPor: dadosExtra.inativoPor || anterior.inativoPor || null,
-                            excluido: false
+                            inativo, inativoEm: dadosExtra.inativoEm || anterior.inativoEm || null,
+                            inativoPor: dadosExtra.inativoPor || anterior.inativoPor || null, excluido: false
                         });
                     }
                 }
@@ -2849,9 +2728,7 @@
                 await carregarMunicipiosSupabase(sb);
                 await carregarEscolasSupabase(sb);
 
-                if (typeof atualizarTelaAtiva === "function") {
-                    atualizarTelaAtiva();
-                }
+                if (typeof atualizarTelaAtiva === "function") atualizarTelaAtiva();
             } finally {
                 _carregandoSupabase = false;
             }
@@ -2863,18 +2740,8 @@
             if (!mot || !sb) return;
             const idCodigo = String(mot.id ?? mot.codigo_app ?? "");
             if (!idCodigo) return;
-
-            const payload = {
-                codigo_app: idCodigo,
-                nome: mot.nome ?? "",
-                cpf: mot.cpf ?? null,
-                dados: { ...mot, inativo: Boolean(mot.inativo), excluido: false }
-            };
-
-            const { error } = await sb
-                .from("motoristas_eja")
-                .upsert(payload, { onConflict: "codigo_app" });
-
+            const payload = { codigo_app: idCodigo, nome: mot.nome ?? "", cpf: mot.cpf ?? null, dados: { ...mot, inativo: Boolean(mot.inativo), excluido: false } };
+            const { error } = await sb.from("motoristas_eja").upsert(payload, { onConflict: "codigo_app" });
             if (error) console.error("Erro ao salvar motorista no Supabase:", error);
         }
 
@@ -2890,17 +2757,8 @@
             if (!linha || !sb) return;
             const mun = String(linha.municipio || "").trim().toUpperCase();
             if (!mun) return;
-
-            const payload = {
-                municipio: mun,
-                dados: linha.dados ?? linha,
-                atualizado_em: new Date().toISOString()
-            };
-
-            const { error } = await sb
-                .from(TABELA_MUNICIPIOS_SUPABASE)
-                .upsert(payload, { onConflict: "municipio" });
-
+            const payload = { municipio: mun, dados: linha.dados ?? linha, atualizado_em: new Date().toISOString() };
+            const { error } = await sb.from(TABELA_MUNICIPIOS_SUPABASE).upsert(payload, { onConflict: "municipio" });
             if (error) console.error("Erro ao salvar município no Supabase:", error);
         };
 
@@ -2912,7 +2770,6 @@
             }));
 
         canalSync.subscribe();
-
         carregarSupabase();
     </script>
 </body>
