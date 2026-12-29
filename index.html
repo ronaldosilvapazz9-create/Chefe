@@ -145,7 +145,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Senha de Acesso</label>
-                    <input type="password" id="login-senha" value="1234" required placeholder="Digite a senha" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
+                    <input type="password" id="login-senha" required autocomplete="current-password" placeholder="Digite a senha" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
                 </div>
                 <p id="login-erro" class="hidden text-xs text-rose-400 font-semibold text-center">Usuário ou senha inválidos.</p>
                 <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition transform active:scale-[0.99]">
@@ -214,7 +214,7 @@
                         <p class="text-xs sm:text-sm text-slate-500">Selecione um município para gerenciar Prefeitura, Anexo III e Escolas Estaduais, ou acesse o EJA Campo e portais oficiais.</p>
                     </div>
                     <div class="flex items-center gap-2 text-xs font-semibold">
-                        <span class="px-3 py-1.5 rounded-xl bg-blue-950 text-amber-400 font-bold">8 Municípios • 28 Escolas • 26 Motoristas EJA</span>
+                        <span id="badge-resumo-jurisdicao" class="px-3 py-1.5 rounded-xl bg-blue-950 text-amber-400 font-bold">8 Municípios • 27 Escolas • 26 Motoristas EJA</span>
                     </div>
                 </div>
 
@@ -561,10 +561,13 @@
                             </select>
                             <select id="filtro-anexo2-municipio" onchange="renderizarAnexo2Eja()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
                                 <option value="TODOS">Todos os Municípios</option>
+                                <option value="CEDRO">Cedro</option>
+                                <option value="MIRANDIBA">Mirandiba</option>
+                                <option value="PARNAMIRIM">Parnamirim</option>
                                 <option value="SALGUEIRO">Salgueiro</option>
                                 <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte</option>
-                                <option value="PARNAMIRIM">Parnamirim</option>
                                 <option value="SERRITA">Serrita</option>
+                                <option value="TERRA NOVA">Terra Nova</option>
                                 <option value="VERDEJANTE">Verdejante</option>
                             </select>
                             <button onclick="imprimirRelatorioAnexo2()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm">
@@ -628,6 +631,8 @@
 
     <!-- ==================== LÓGICA PRINCIPAL DO SISTEMA ==================== -->
     <script>
+        const SENHA_ACESSO = "Salgueiro";
+
         const MUNICIPIOS_LISTA = [
             "CEDRO",
             "MIRANDIBA",
@@ -765,6 +770,14 @@
             docs: []
         }));
 
+        function escAttr(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
         function criarBancoPadrao() {
             const municipios = {};
             MUNICIPIOS_LISTA.forEach(nome => {
@@ -810,10 +823,16 @@
         function atualizarContadoresEja() {
             const ativos = (bancoDados.eja?.motoristas || []).length;
             const excluidos = (bancoDados.eja?.excluidos || []).length;
+            const totalEscolas = MUNICIPIOS_LISTA.reduce(
+                (acc, mun) => acc + ((bancoDados.municipios?.[mun]?.escolas || []).length),
+                0
+            );
             const elAtivos = document.getElementById("contador-eja-ativos");
             const elExcluidos = document.getElementById("contador-eja-excluidos");
+            const elResumo = document.getElementById("badge-resumo-jurisdicao");
             if (elAtivos) elAtivos.textContent = ativos;
             if (elExcluidos) elExcluidos.textContent = excluidos;
+            if (elResumo) elResumo.textContent = `${MUNICIPIOS_LISTA.length} Municípios • ${totalEscolas} Escolas • ${ativos} Motoristas EJA`;
         }
 
         window._obterDadosLocaisParaNuvem = () => bancoDados;
@@ -911,7 +930,7 @@
             e.preventDefault();
             const usuario = document.getElementById("login-usuario").value;
             const senha = document.getElementById("login-senha").value.trim();
-            if (!senha) {
+            if (senha !== SENHA_ACESSO) {
                 document.getElementById("login-erro").classList.remove("hidden");
                 return;
             }
@@ -928,6 +947,8 @@
         }
 
         function sairSistema() {
+            document.getElementById("login-senha").value = "";
+            document.getElementById("login-erro").classList.add("hidden");
             document.getElementById("sistema-principal").classList.add("hidden");
             document.getElementById("tela-login").classList.remove("hidden");
         }
@@ -956,6 +977,7 @@
         }
 
         function renderizarGradeInicio() {
+            atualizarContadoresEja();
             const grade = document.getElementById("grade-inicio");
             if (!grade) return;
 
@@ -1118,10 +1140,10 @@
                     <div class="card-surface bg-white rounded-2xl border ${aberta ? 'border-blue-900 shadow-md' : 'border-slate-200 shadow-sm'} overflow-hidden transition-all">
                         <div onclick="alternarExpandirEscola('${esc.id}')" class="cursor-pointer p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
                             <div class="flex items-start sm:items-center gap-3">
-                                <span class="px-2.5 py-1 rounded-lg bg-blue-950 text-amber-400 text-[11px] font-extrabold shrink-0">INEP ${esc.inep}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-950 text-amber-400 text-[11px] font-extrabold shrink-0">INEP ${escAttr(esc.inep)}</span>
                                 <div>
-                                    <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${esc.nome}</h4>
-                                    <p class="text-xs text-slate-500">Gestor(a): <strong class="text-slate-700">${esc.gestor || 'Não informado'}</strong> • ${esc.telGestor || ''}</p>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${escAttr(esc.nome)}</h4>
+                                    <p class="text-xs text-slate-500">Gestor(a): <strong class="text-slate-700">${escAttr(esc.gestor || 'Não informado')}</strong> • ${escAttr(esc.telGestor || '')}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 self-end sm:self-center">
@@ -1142,27 +1164,27 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                 <div>
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Gestor(a)</label>
-                                    <input type="text" value="${esc.gestor || ''}" onchange="atualizarCampoEscola(${idx}, 'gestor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium">
+                                    <input type="text" value="${escAttr(esc.gestor || '')}" onchange="atualizarCampoEscola(${idx}, 'gestor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Telefone Gestor(a)</label>
-                                    <input type="text" value="${esc.telGestor || ''}" onchange="atualizarCampoEscola(${idx}, 'telGestor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    <input type="text" value="${escAttr(esc.telGestor || '')}" onchange="atualizarCampoEscola(${idx}, 'telGestor', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Assistente / Adjunto(a)</label>
-                                    <input type="text" value="${esc.adjunto || ''}" onchange="atualizarCampoEscola(${idx}, 'adjunto', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    <input type="text" value="${escAttr(esc.adjunto || '')}" onchange="atualizarCampoEscola(${idx}, 'adjunto', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Telefone Assistente / Adjunto(a)</label>
-                                    <input type="text" value="${esc.telAdjunto || ''}" onchange="atualizarCampoEscola(${idx}, 'telAdjunto', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    <input type="text" value="${escAttr(esc.telAdjunto || '')}" onchange="atualizarCampoEscola(${idx}, 'telAdjunto', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">E-mail Institucional</label>
-                                    <input type="text" value="${esc.emailInst || ''}" onchange="atualizarCampoEscola(${idx}, 'emailInst', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    <input type="text" value="${escAttr(esc.emailInst || '')}" onchange="atualizarCampoEscola(${idx}, 'emailInst', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                 </div>
                                 <div>
                                     <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">E-mail Pessoal do Gestor</label>
-                                    <input type="text" value="${esc.emailPessoal || ''}" onchange="atualizarCampoEscola(${idx}, 'emailPessoal', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                    <input type="text" value="${escAttr(esc.emailPessoal || '')}" onchange="atualizarCampoEscola(${idx}, 'emailPessoal', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                 </div>
                             </div>
 
@@ -1176,7 +1198,7 @@
                                                 <div>
                                                     <span class="text-xs font-bold text-slate-800 block">${t.label}</span>
                                                     <span class="text-[11px] ${arq ? 'text-emerald-700 font-semibold' : 'text-slate-400'} block truncate mt-0.5">
-                                                        ${arq ? `📄 ${arq.nome}` : 'Nenhum arquivo enviado'}
+                                                        ${arq ? `📄 ${escAttr(arq.nome)}` : 'Nenhum arquivo enviado'}
                                                     </span>
                                                 </div>
                                                 <div class="flex items-center gap-1.5 pt-1">
@@ -1185,7 +1207,7 @@
                                                         <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadAnexoEscola(event, ${idx}, '${t.key}')">
                                                     </label>
                                                     ${arq && arq.dataUrl ? `
-                                                        <a href="${arq.dataUrl}" download="${arq.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold" title="Baixar arquivo">⬇</a>
+                                                        <a href="${arq.dataUrl}" download="${escAttr(arq.nome)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold" title="Baixar arquivo">⬇</a>
                                                     ` : ''}
                                                 </div>
                                             </div>
@@ -1210,14 +1232,14 @@
                                     <div class="flex items-center gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-purple-300">
                                         <div class="text-xs">
                                             <span class="font-extrabold text-purple-800 block">Anexo X (Estudante PCD)</span>
-                                            <span class="text-[11px] text-slate-500">${anexos.anexoX ? `📄 ${anexos.anexoX.nome}` : 'Obrigatório enviar Anexo X'}</span>
+                                            <span class="text-[11px] text-slate-500">${anexos.anexoX ? `📄 ${escAttr(anexos.anexoX.nome)}` : 'Obrigatório enviar Anexo X'}</span>
                                         </div>
                                         <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">
                                             📤 ${anexos.anexoX ? 'Trocar' : 'Inserir Anexo X'}
                                             <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadAnexoEscola(event, ${idx}, 'anexoX')">
                                         </label>
                                         ${anexos.anexoX && anexos.anexoX.dataUrl ? `
-                                            <a href="${anexos.anexoX.dataUrl}" download="${anexos.anexoX.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⬇</a>
+                                            <a href="${anexos.anexoX.dataUrl}" download="${escAttr(anexos.anexoX.nome)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⬇</a>
                                         ` : ''}
                                     </div>
                                 ` : ''}
@@ -1356,11 +1378,11 @@
                         <div class="flex items-center gap-2.5">
                             <span class="text-xl">✅</span>
                             <div>
-                                <p class="text-xs font-extrabold text-emerald-900">${mun.anexo3.nome}</p>
-                                <p class="text-[11px] text-emerald-700">Enviado em ${mun.anexo3.dataEnvio}</p>
+                                <p class="text-xs font-extrabold text-emerald-900">${escAttr(mun.anexo3.nome)}</p>
+                                <p class="text-[11px] text-emerald-700">Enviado em ${escAttr(mun.anexo3.dataEnvio)}</p>
                             </div>
                         </div>
-                        ${mun.anexo3.dataUrl ? `<a href="${mun.anexo3.dataUrl}" download="${mun.anexo3.nome}" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⬇ Baixar Anexo III</a>` : ''}
+                        ${mun.anexo3.dataUrl ? `<a href="${mun.anexo3.dataUrl}" download="${escAttr(mun.anexo3.nome)}" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">⬇ Baixar Anexo III</a>` : ''}
                     </div>
                 `;
             } else {
@@ -1375,10 +1397,10 @@
                 listaDocs.innerHTML = docs.map(d => `
                     <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
                         <div>
-                            <p class="text-xs font-extrabold text-slate-800">📄 ${d.titulo || d.nome}</p>
-                            <p class="text-[11px] text-slate-500">Arquivo: ${d.nome} • Enviado em ${d.dataEnvio}</p>
+                            <p class="text-xs font-extrabold text-slate-800">📄 ${escAttr(d.titulo || d.nome)}</p>
+                            <p class="text-[11px] text-slate-500">Arquivo: ${escAttr(d.nome)} • Enviado em ${escAttr(d.dataEnvio)}</p>
                         </div>
-                        ${d.dataUrl ? `<a href="${d.dataUrl}" download="${d.nome}" class="px-3 py-1.5 rounded-lg bg-blue-950 text-white text-xs font-bold">⬇ Baixar</a>` : ''}
+                        ${d.dataUrl ? `<a href="${d.dataUrl}" download="${escAttr(d.nome)}" class="px-3 py-1.5 rounded-lg bg-blue-950 text-white text-xs font-bold">⬇ Baixar</a>` : ''}
                     </div>
                 `).join("");
             }
@@ -1445,9 +1467,9 @@
                 <div onclick="toggleDemandaMunicipio('${d.id}')" class="cursor-pointer p-3.5 rounded-xl border ${d.resolvida ? 'border-emerald-200 bg-emerald-50/50 line-through text-slate-400' : 'border-slate-200 bg-white text-slate-800'} flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5 text-xs font-semibold">
                         <span>${d.resolvida ? '✅' : '⏳'}</span>
-                        <span>${d.texto}</span>
+                        <span>${escAttr(d.texto)}</span>
                     </div>
-                    <span class="text-[11px] text-slate-400 shrink-0">${d.data}</span>
+                    <span class="text-[11px] text-slate-400 shrink-0">${escAttr(d.data)}</span>
                 </div>
             `).join("");
         }
@@ -1544,13 +1566,13 @@
                     <div class="card-surface bg-white rounded-2xl border ${aberto ? 'border-blue-900 shadow-md' : 'border-slate-200 shadow-sm'} overflow-hidden transition-all">
                         <div onclick="alternarExpandirMotorista('${m.id}')" class="cursor-pointer p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
                             <div class="flex items-start sm:items-center gap-3">
-                                <span class="px-2.5 py-1 rounded-lg bg-blue-950 text-amber-400 text-[11px] font-extrabold shrink-0">${m.municipio}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-blue-950 text-amber-400 text-[11px] font-extrabold shrink-0">${escAttr(m.municipio)}</span>
                                 <div>
-                                    <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${m.nome}</h4>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${escAttr(m.nome)}</h4>
                                     <p class="text-xs text-slate-500">
-                                        ${m.placa ? `Placa: <strong class="text-slate-700">${m.placa}</strong> • ` : ''}
-                                        ${(m.escolaCertificadora || m.escola) ? `Escola: <strong class="text-slate-700">${m.escolaCertificadora || m.escola}</strong> • ` : ''}
-                                        ${m.telefone || 'Clique para abrir a Ficha Cadastral Anexo 2 e Uploads'}
+                                        ${m.placa ? `Placa: <strong class="text-slate-700">${escAttr(m.placa)}</strong> • ` : ''}
+                                        ${(m.escolaCertificadora || m.escola) ? `Escola: <strong class="text-slate-700">${escAttr(m.escolaCertificadora || m.escola)}</strong> • ` : ''}
+                                        ${escAttr(m.telefone || 'Clique para abrir a Ficha Cadastral Anexo 2 e Uploads')}
                                     </p>
                                 </div>
                             </div>
@@ -1585,43 +1607,43 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                     <div class="sm:col-span-2">
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo do Motorista</label>
-                                        <input type="text" value="${m.nome || ''}" onchange="atualizarCampoMotorista('${m.id}', 'nome', this.value.toUpperCase())" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                                        <input type="text" value="${escAttr(m.nome || '')}" onchange="atualizarCampoMotorista('${m.id}', 'nome', this.value.toUpperCase())" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">MEI nº</label>
-                                        <input type="text" value="${m.mei || ''}" onchange="atualizarCampoMotorista('${m.id}', 'mei', this.value)" placeholder="00.000.000/0001-00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.mei || '')}" onchange="atualizarCampoMotorista('${m.id}', 'mei', this.value)" placeholder="00.000.000/0001-00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CPF nº</label>
-                                        <input type="text" value="${m.cpf || ''}" onchange="atualizarCampoMotorista('${m.id}', 'cpf', this.value)" placeholder="000.000.000-00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.cpf || '')}" onchange="atualizarCampoMotorista('${m.id}', 'cpf', this.value)" placeholder="000.000.000-00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CNH nº</label>
-                                        <input type="text" value="${m.cnh || ''}" onchange="atualizarCampoMotorista('${m.id}', 'cnh', this.value)" placeholder="Nº Registro CNH" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.cnh || '')}" onchange="atualizarCampoMotorista('${m.id}', 'cnh', this.value)" placeholder="Nº Registro CNH" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Categoria CNH</label>
-                                        <input type="text" value="${m.categoriaCnh || ''}" onchange="atualizarCampoMotorista('${m.id}', 'categoriaCnh', this.value.toUpperCase())" placeholder="Ex: D / E" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                        <input type="text" value="${escAttr(m.categoriaCnh || '')}" onchange="atualizarCampoMotorista('${m.id}', 'categoriaCnh', this.value.toUpperCase())" placeholder="Ex: D / E" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">RG nº</label>
-                                        <input type="text" value="${m.rg || ''}" onchange="atualizarCampoMotorista('${m.id}', 'rg', this.value)" placeholder="Nº RG" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.rg || '')}" onchange="atualizarCampoMotorista('${m.id}', 'rg', this.value)" placeholder="Nº RG" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Órgão Expedidor</label>
-                                        <input type="text" value="${m.orgaoExpedidor || ''}" onchange="atualizarCampoMotorista('${m.id}', 'orgaoExpedidor', this.value.toUpperCase())" placeholder="Ex: SDS/PE" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.orgaoExpedidor || '')}" onchange="atualizarCampoMotorista('${m.id}', 'orgaoExpedidor', this.value.toUpperCase())" placeholder="Ex: SDS/PE" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Telefones</label>
-                                        <input type="text" value="${m.telefone || ''}" onchange="atualizarCampoMotorista('${m.id}', 'telefone', this.value)" placeholder="(87) 9..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.telefone || '')}" onchange="atualizarCampoMotorista('${m.id}', 'telefone', this.value)" placeholder="(87) 9..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div class="sm:col-span-2">
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Endereço Completo</label>
-                                        <input type="text" value="${m.endereco || ''}" onchange="atualizarCampoMotorista('${m.id}', 'endereco', this.value)" placeholder="Rua / Sítio / Número / Bairro" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.endereco || '')}" onchange="atualizarCampoMotorista('${m.id}', 'endereco', this.value)" placeholder="Rua / Sítio / Número / Bairro" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Cidade / UF</label>
-                                        <input type="text" value="${m.cidadeUf || (m.municipio + ' - PE')}" onchange="atualizarCampoMotorista('${m.id}', 'cidadeUf', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.cidadeUf || (m.municipio + ' - PE'))}" onchange="atualizarCampoMotorista('${m.id}', 'cidadeUf', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                 </div>
                             </div>
@@ -1631,39 +1653,39 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Tipo de Veículo</label>
-                                        <input type="text" value="${m.tipoVeiculo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'tipoVeiculo', this.value)" placeholder="Ex: Van / Micro-ônibus / Ônibus" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.tipoVeiculo || '')}" onchange="atualizarCampoMotorista('${m.id}', 'tipoVeiculo', this.value)" placeholder="Ex: Van / Micro-ônibus / Ônibus" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Marca</label>
-                                        <input type="text" value="${m.marca || ''}" onchange="atualizarCampoMotorista('${m.id}', 'marca', this.value)" placeholder="Ex: Fiat / VW / Mercedes" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.marca || '')}" onchange="atualizarCampoMotorista('${m.id}', 'marca', this.value)" placeholder="Ex: Fiat / VW / Mercedes" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Modelo</label>
-                                        <input type="text" value="${m.modelo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'modelo', this.value)" placeholder="Ex: Ducato / Kombi / Sprinter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.modelo || '')}" onchange="atualizarCampoMotorista('${m.id}', 'modelo', this.value)" placeholder="Ex: Ducato / Kombi / Sprinter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Ano de Fabricação</label>
-                                        <input type="text" value="${m.anoFabricacao || ''}" onchange="atualizarCampoMotorista('${m.id}', 'anoFabricacao', this.value)" placeholder="Ex: 2018" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.anoFabricacao || '')}" onchange="atualizarCampoMotorista('${m.id}', 'anoFabricacao', this.value)" placeholder="Ex: 2018" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Placa</label>
-                                        <input type="text" value="${m.placa || ''}" onchange="atualizarCampoMotorista('${m.id}', 'placa', this.value.toUpperCase())" placeholder="ABC-1D23" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                        <input type="text" value="${escAttr(m.placa || '')}" onchange="atualizarCampoMotorista('${m.id}', 'placa', this.value.toUpperCase())" placeholder="ABC-1D23" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CRLV nº</label>
-                                        <input type="text" value="${m.crlv || ''}" onchange="atualizarCampoMotorista('${m.id}', 'crlv', this.value)" placeholder="Nº do CRLV" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.crlv || '')}" onchange="atualizarCampoMotorista('${m.id}', 'crlv', this.value)" placeholder="Nº do CRLV" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Data da Exp. (CRLV)</label>
-                                        <input type="text" value="${m.crlvDataExp || ''}" onchange="atualizarCampoMotorista('${m.id}', 'crlvDataExp', this.value)" placeholder="DD/MM/AAAA" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.crlvDataExp || '')}" onchange="atualizarCampoMotorista('${m.id}', 'crlvDataExp', this.value)" placeholder="DD/MM/AAAA" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Capacidade Máx. Lotação (Estudantes)</label>
-                                        <input type="number" value="${m.capacidadeLotacao || ''}" onchange="atualizarCampoMotorista('${m.id}', 'capacidadeLotacao', this.value)" placeholder="Sem contar o motorista" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="number" value="${escAttr(m.capacidadeLotacao || '')}" onchange="atualizarCampoMotorista('${m.id}', 'capacidadeLotacao', this.value)" placeholder="Sem contar o motorista" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div class="sm:col-span-2 lg:col-span-4">
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nome Completo do Proprietário do Veículo</label>
-                                        <input type="text" value="${m.proprietarioVeiculo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'proprietarioVeiculo', this.value.toUpperCase())" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.proprietarioVeiculo || '')}" onchange="atualizarCampoMotorista('${m.id}', 'proprietarioVeiculo', this.value.toUpperCase())" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                 </div>
                             </div>
@@ -1673,27 +1695,27 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                     <div class="sm:col-span-2">
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Escola Certificadora</label>
-                                        <input type="text" value="${m.escolaCertificadora || m.escola || ''}" onchange="atualizarCampoMotorista('${m.id}', 'escolaCertificadora', this.value); atualizarCampoMotorista('${m.id}', 'escola', this.value)" placeholder="Nome da Escola Certificadora" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.escolaCertificadora || m.escola || '')}" onchange="atualizarEscolaMotorista('${m.id}', this.value)" placeholder="Nome da Escola Certificadora" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Anexo (Extensão)</label>
-                                        <input type="text" value="${m.anexoEscola || ''}" onchange="atualizarCampoMotorista('${m.id}', 'anexoEscola', this.value)" placeholder="Nome do Anexo / Comunidade" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.anexoEscola || '')}" onchange="atualizarCampoMotorista('${m.id}', 'anexoEscola', this.value)" placeholder="Nome do Anexo / Comunidade" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código MEC / INEP</label>
-                                        <input type="text" value="${m.codigoInep || ''}" onchange="atualizarCampoMotorista('${m.id}', 'codigoInep', this.value)" placeholder="260..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.codigoInep || '')}" onchange="atualizarCampoMotorista('${m.id}', 'codigoInep', this.value)" placeholder="260..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Cidade</label>
-                                        <input type="text" value="${m.cidadeTurma || m.municipio}" onchange="atualizarCampoMotorista('${m.id}', 'cidadeTurma', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.cidadeTurma || m.municipio)}" onchange="atualizarCampoMotorista('${m.id}', 'cidadeTurma', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Turma</label>
-                                        <input type="text" value="${m.turma || ''}" onchange="atualizarCampoMotorista('${m.id}', 'turma', this.value)" placeholder="Ex: Turma 01 - EJA Campo" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.turma || '')}" onchange="atualizarCampoMotorista('${m.id}', 'turma', this.value)" placeholder="Ex: Turma 01 - EJA Campo" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Eixo</label>
-                                        <input type="text" value="${m.eixo || ''}" onchange="atualizarCampoMotorista('${m.id}', 'eixo', this.value)" placeholder="Ex: Eixo VI / VII" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                        <input type="text" value="${escAttr(m.eixo || '')}" onchange="atualizarCampoMotorista('${m.id}', 'eixo', this.value)" placeholder="Ex: Eixo VI / VII" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                     </div>
                                     <div class="flex gap-2">
                                         <div class="w-28">
@@ -1705,7 +1727,7 @@
                                         </div>
                                         <div class="flex-1">
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Qual?</label>
-                                            <input type="text" value="${m.qualMovimentoSocial || ''}" onchange="atualizarCampoMotorista('${m.id}', 'qualMovimentoSocial', this.value)" placeholder="Se sim, qual?" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="text" value="${escAttr(m.qualMovimentoSocial || '')}" onchange="atualizarCampoMotorista('${m.id}', 'qualMovimentoSocial', this.value)" placeholder="Se sim, qual?" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                     </div>
                                 </div>
@@ -1715,31 +1737,31 @@
                                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Nº Estudantes</label>
-                                            <input type="number" value="${m.numEstudantes || ''}" onchange="atualizarCampoMotorista('${m.id}', 'numEstudantes', this.value)" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="number" value="${escAttr(m.numEstudantes || '')}" onchange="atualizarCampoMotorista('${m.id}', 'numEstudantes', this.value)" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Distância KM (Ida/Volta)</label>
-                                            <input type="text" value="${m.kmIdaVolta || m.kmDia || ''}" onchange="atualizarFinanceiroMotorista('${m.id}', 'kmIdaVolta', this.value)" placeholder="Ex: 60" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="text" value="${escAttr(m.kmIdaVolta || m.kmDia || '')}" onchange="atualizarFinanceiroMotorista('${m.id}', 'kmIdaVolta', this.value)" placeholder="Ex: 60" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Origem</label>
-                                            <input type="text" value="${m.origem || ''}" onchange="atualizarCampoMotorista('${m.id}', 'origem', this.value)" placeholder="Ponto inicial" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="text" value="${escAttr(m.origem || '')}" onchange="atualizarCampoMotorista('${m.id}', 'origem', this.value)" placeholder="Ponto inicial" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Destino</label>
-                                            <input type="text" value="${m.destino || ''}" onchange="atualizarCampoMotorista('${m.id}', 'destino', this.value)" placeholder="Escola / Anexo" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="text" value="${escAttr(m.destino || '')}" onchange="atualizarCampoMotorista('${m.id}', 'destino', this.value)" placeholder="Escola / Anexo" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Horário (Início)</label>
-                                            <input type="text" value="${m.horarioInicio || ''}" onchange="atualizarCampoMotorista('${m.id}', 'horarioInicio', this.value)" placeholder="Ex: 18:00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="text" value="${escAttr(m.horarioInicio || '')}" onchange="atualizarCampoMotorista('${m.id}', 'horarioInicio', this.value)" placeholder="Ex: 18:00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Horário (Término)</label>
-                                            <input type="text" value="${m.horarioTermino || ''}" onchange="atualizarCampoMotorista('${m.id}', 'horarioTermino', this.value)" placeholder="Ex: 22:30" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="text" value="${escAttr(m.horarioTermino || '')}" onchange="atualizarCampoMotorista('${m.id}', 'horarioTermino', this.value)" placeholder="Ex: 22:30" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div class="sm:col-span-2 lg:col-span-6">
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Percurso projetado (localidades, sítios, fazendas, engenho, distrito ou comunidades)</label>
-                                            <textarea rows="2" onchange="atualizarCampoMotorista('${m.id}', 'percursoLocalidades', this.value)" placeholder="Descreva todas as localidades, sítios e comunidades atendidas no trajeto..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">${m.percursoLocalidades || m.rota || ''}</textarea>
+                                            <textarea rows="2" onchange="atualizarCampoMotorista('${m.id}', 'percursoLocalidades', this.value)" placeholder="Descreva todas as localidades, sítios e comunidades atendidas no trajeto..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">${escAttr(m.percursoLocalidades || m.rota || '')}</textarea>
                                         </div>
                                         <div class="sm:col-span-2 lg:col-span-6">
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1.5">Tipos de estradas que o veículo percorre:</label>
@@ -1760,23 +1782,23 @@
                                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Qtd. Viagens por dia letivo</label>
-                                            <input type="number" value="${m.qtdViagensDia || '1'}" onchange="atualizarFinanceiroMotorista('${m.id}', 'qtdViagensDia', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="number" value="${escAttr(m.qtdViagensDia || '1')}" onchange="atualizarFinanceiroMotorista('${m.id}', 'qtdViagensDia', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Valor do Km em R$</label>
-                                            <input type="text" value="${m.valorKm || ''}" onchange="atualizarFinanceiroMotorista('${m.id}', 'valorKm', this.value)" placeholder="Ex: 4,50" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                                            <input type="text" value="${escAttr(m.valorKm || '')}" onchange="atualizarFinanceiroMotorista('${m.id}', 'valorKm', this.value)" placeholder="Ex: 4,50" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Valor Unitário Viagem/Dia (R$)</label>
-                                            <input type="text" value="${m.valorUnitarioViagem || ''}" onchange="atualizarCampoMotorista('${m.id}', 'valorUnitarioViagem', this.value)" placeholder="R$ 0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+                                            <input type="text" value="${escAttr(m.valorUnitarioViagem || '')}" onchange="atualizarCampoMotorista('${m.id}', 'valorUnitarioViagem', this.value)" placeholder="R$ 0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Valor Total Estimado (67 dias R$)</label>
-                                            <input type="text" value="${m.valorTotal67Dias || ''}" onchange="atualizarCampoMotorista('${m.id}', 'valorTotal67Dias', this.value)" placeholder="R$ 0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-emerald-700">
+                                            <input type="text" value="${escAttr(m.valorTotal67Dias || '')}" onchange="atualizarCampoMotorista('${m.id}', 'valorTotal67Dias', this.value)" placeholder="R$ 0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-emerald-700">
                                         </div>
                                         <div class="sm:col-span-2 lg:col-span-4">
                                             <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Observações Importantes</label>
-                                            <textarea rows="2" onchange="atualizarCampoMotorista('${m.id}', 'obs', this.value)" placeholder="Observações adicionais do formulário Anexo 2..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">${m.obs || ''}</textarea>
+                                            <textarea rows="2" onchange="atualizarCampoMotorista('${m.id}', 'obs', this.value)" placeholder="Observações adicionais do formulário Anexo 2..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">${escAttr(m.obs || '')}</textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -1792,7 +1814,7 @@
                                                 <div>
                                                     <span class="text-xs font-bold text-slate-800 block">${slot.label}</span>
                                                     <span class="text-[11px] ${arq ? 'text-emerald-700 font-semibold' : 'text-slate-400'} block truncate mt-0.5">
-                                                        ${arq ? `📄 ${arq.nome}` : 'Pendente de envio'}
+                                                        ${arq ? `📄 ${escAttr(arq.nome)}` : 'Pendente de envio'}
                                                     </span>
                                                 </div>
                                                 <div class="flex items-center gap-1.5 pt-1">
@@ -1801,7 +1823,7 @@
                                                         <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadSlotMotorista(event, '${m.id}', '${slot.key}')">
                                                     </label>
                                                     ${arq && arq.dataUrl ? `
-                                                        <a href="${arq.dataUrl}" download="${arq.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold" title="Baixar">⬇</a>
+                                                        <a href="${arq.dataUrl}" download="${escAttr(arq.nome)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold" title="Baixar">⬇</a>
                                                     ` : ''}
                                                 </div>
                                             </div>
@@ -1814,7 +1836,7 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div>
                                         <h6 class="text-xs font-black uppercase tracking-wider text-blue-950">📑 Unificar PDFs deste Motorista</h6>
-                                        <p class="text-[11px] text-slate-500">Junte todos os PDFs já anexados acima ou selecione arquivos PDF do computador para gerar um dossiê único de <strong>${m.nome}</strong>.</p>
+                                        <p class="text-[11px] text-slate-500">Junte todos os PDFs já anexados acima ou selecione arquivos PDF do computador para gerar um dossiê único de <strong>${escAttr(m.nome)}</strong>.</p>
                                     </div>
                                     <button type="button" onclick="unificarPdfsAnexadosMotorista('${m.id}')" class="px-3.5 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold shrink-0">
                                         📑 Unificar PDFs já Anexados na Ficha
@@ -1834,7 +1856,7 @@
                                         + Anexar Outro PDF Extra (${(m.docs || []).length})
                                         <input type="file" accept=".pdf,image/*" class="hidden" onchange="anexarDocMotorista(event, '${m.id}')">
                                     </label>
-                                    ${(m.docs || []).map(d => d.dataUrl ? `<a href="${d.dataUrl}" download="${d.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">⬇ ${d.nome}</a>` : `<span class="text-[11px] text-slate-500">📄 ${d.nome}</span>`).join('')}
+                                    ${(m.docs || []).map(d => d.dataUrl ? `<a href="${d.dataUrl}" download="${escAttr(d.nome)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">⬇ ${escAttr(d.nome)}</a>` : `<span class="text-[11px] text-slate-500">📄 ${escAttr(d.nome)}</span>`).join('')}
                                 </div>
                                 <button onclick="excluirMotoristaEja('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 border border-rose-200 hover:bg-rose-50">
                                     🚫 Excluir p/ Motoristas Excluídos
@@ -1845,6 +1867,18 @@
                     </div>
                 `;
             }).join("");
+        }
+
+        function atualizarEscolaMotorista(id, valor) {
+            const mot = bancoDados.eja.motoristas.find(m => m.id === id);
+            if (!mot) return;
+            mot.escolaCertificadora = valor;
+            mot.escola = valor;
+            if (typeof window.salvarMotoristaSupabase === "function") {
+                window.salvarMotoristaSupabase(mot);
+            }
+            persistirAlteracoes();
+            mostrarToast("Ficha do motorista atualizada!");
         }
 
         function atualizarCampoMotorista(id, campo, valor) {
@@ -1911,7 +1945,7 @@
             win.document.write(`
                 <html>
                 <head>
-                    <title>Anexo 2 - Cadastro Motorista - ${m.nome}</title>
+                    <title>Anexo 2 - Cadastro Motorista - ${escAttr(m.nome)}</title>
                     <style>
                         body { font-family: Arial, sans-serif; font-size: 11px; color: #000; padding: 20px; line-height: 1.35; }
                         .header { text-align: center; font-weight: bold; margin-bottom: 10px; }
@@ -1932,23 +1966,23 @@
 
                     <div class="sec-title">1 – DADOS DO MOTORISTA:</div>
                     <table>
-                        <tr><td colspan="4"><strong>Nome Completo do Motorista:</strong> ${m.nome || ''}</td></tr>
-                        <tr><td colspan="4"><strong>MEI nº:</strong> ${m.mei || ''}</td></tr>
-                        <tr><td colspan="2"><strong>CNH nº:</strong> ${m.cnh || ''}</td><td colspan="2"><strong>Categoria:</strong> ${m.categoriaCnh || ''}</td></tr>
-                        <tr><td colspan="2"><strong>RG nº:</strong> ${m.rg || ''}</td><td colspan="2"><strong>Órgão Expedidor:</strong> ${m.orgaoExpedidor || ''}</td></tr>
-                        <tr><td colspan="2"><strong>Telefones:</strong> ${m.telefone || ''}</td><td colspan="2"><strong>CPF nº:</strong> ${m.cpf || ''}</td></tr>
-                        <tr><td colspan="4"><strong>Endereço completo:</strong> ${m.endereco || ''}</td></tr>
-                        <tr><td colspan="4"><strong>Cidade/UF:</strong> ${m.cidadeUf || (m.municipio + ' - PE')}</td></tr>
+                        <tr><td colspan="4"><strong>Nome Completo do Motorista:</strong> ${escAttr(m.nome || '')}</td></tr>
+                        <tr><td colspan="4"><strong>MEI nº:</strong> ${escAttr(m.mei || '')}</td></tr>
+                        <tr><td colspan="2"><strong>CNH nº:</strong> ${escAttr(m.cnh || '')}</td><td colspan="2"><strong>Categoria:</strong> ${escAttr(m.categoriaCnh || '')}</td></tr>
+                        <tr><td colspan="2"><strong>RG nº:</strong> ${escAttr(m.rg || '')}</td><td colspan="2"><strong>Órgão Expedidor:</strong> ${escAttr(m.orgaoExpedidor || '')}</td></tr>
+                        <tr><td colspan="2"><strong>Telefones:</strong> ${escAttr(m.telefone || '')}</td><td colspan="2"><strong>CPF nº:</strong> ${escAttr(m.cpf || '')}</td></tr>
+                        <tr><td colspan="4"><strong>Endereço completo:</strong> ${escAttr(m.endereco || '')}</td></tr>
+                        <tr><td colspan="4"><strong>Cidade/UF:</strong> ${escAttr(m.cidadeUf || (m.municipio + ' - PE'))}</td></tr>
                     </table>
 
                     <div class="sec-title">2 – DADOS DO VEÍCULO A SER USADO NO TRANSPORTE ESCOLAR:</div>
                     <table>
-                        <tr><td colspan="4"><strong>Tipo de Veículo:</strong> ${m.tipoVeiculo || ''}</td></tr>
-                        <tr><td colspan="2"><strong>Marca:</strong> ${m.marca || ''}</td><td colspan="2"><strong>Modelo:</strong> ${m.modelo || ''}</td></tr>
-                        <tr><td colspan="2"><strong>Ano de Fabricação:</strong> ${m.anoFabricacao || ''}</td><td colspan="2"><strong>Placa:</strong> ${m.placa || ''}</td></tr>
-                        <tr><td colspan="2"><strong>* CRLV nº:</strong> ${m.crlv || ''}</td><td colspan="2"><strong>Data da Exp.:</strong> ${m.crlvDataExp || ''}</td></tr>
-                        <tr><td colspan="4"><strong>** Capacidade Máxima de Lotação de estudantes:</strong> ${m.capacidadeLotacao || ''}</td></tr>
-                        <tr><td colspan="4"><strong>Nome Completo do Proprietário do Veículo:</strong> ${m.proprietarioVeiculo || ''}</td></tr>
+                        <tr><td colspan="4"><strong>Tipo de Veículo:</strong> ${escAttr(m.tipoVeiculo || '')}</td></tr>
+                        <tr><td colspan="2"><strong>Marca:</strong> ${escAttr(m.marca || '')}</td><td colspan="2"><strong>Modelo:</strong> ${escAttr(m.modelo || '')}</td></tr>
+                        <tr><td colspan="2"><strong>Ano de Fabricação:</strong> ${escAttr(m.anoFabricacao || '')}</td><td colspan="2"><strong>Placa:</strong> ${escAttr(m.placa || '')}</td></tr>
+                        <tr><td colspan="2"><strong>* CRLV nº:</strong> ${escAttr(m.crlv || '')}</td><td colspan="2"><strong>Data da Exp.:</strong> ${escAttr(m.crlvDataExp || '')}</td></tr>
+                        <tr><td colspan="4"><strong>** Capacidade Máxima de Lotação de estudantes:</strong> ${escAttr(m.capacidadeLotacao || '')}</td></tr>
+                        <tr><td colspan="4"><strong>Nome Completo do Proprietário do Veículo:</strong> ${escAttr(m.proprietarioVeiculo || '')}</td></tr>
                     </table>
 
                     <div class="sec-title">3 – DADOS DA TURMA:</div>
@@ -1956,43 +1990,43 @@
                         <tr><td colspan="4"><strong>DESCRIÇÃO DA ESCOLA E OUTROS</strong></td></tr>
                         <tr>
                             <td colspan="4">
-                                <strong>Escola Certificadora:</strong> ${m.escolaCertificadora || m.escola || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Anexo:</strong> ${m.anexoEscola || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Código MEC/INEP:</strong> ${m.codigoInep || ''}<br>
-                                <strong>Cidade:</strong> ${m.cidadeTurma || m.municipio} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Turma:</strong> ${m.turma || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Eixo:</strong> ${m.eixo || ''}<br>
+                                <strong>Escola Certificadora:</strong> ${escAttr(m.escolaCertificadora || m.escola || '')} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Anexo:</strong> ${escAttr(m.anexoEscola || '')} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Código MEC/INEP:</strong> ${escAttr(m.codigoInep || '')}<br>
+                                <strong>Cidade:</strong> ${escAttr(m.cidadeTurma || m.municipio)} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Turma:</strong> ${escAttr(m.turma || '')} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Eixo:</strong> ${escAttr(m.eixo || '')}<br>
                                 <strong>Demanda de Movimento Social:</strong> SIM (${m.demandaMovimentoSocial === 'SIM' ? ' X ' : '   '}) &nbsp; NÃO (${m.demandaMovimentoSocial !== 'SIM' ? ' X ' : '   '}) &nbsp;&nbsp;
-                                <strong>Qual?</strong> ${m.qualMovimentoSocial || ''}
+                                <strong>Qual?</strong> ${escAttr(m.qualMovimentoSocial || '')}
                             </td>
                         </tr>
                         <tr><td colspan="4"><strong>ROTEIRO – PERCURSO DA VIAGEM</strong></td></tr>
                         <tr>
                             <td colspan="4">
-                                <strong>Número de Estudantes Transportados:</strong> ${m.numEstudantes || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Distância Percorrida em KM (Ida e Volta):</strong> ${m.kmIdaVolta || ''}<br>
-                                <strong>Origem:</strong> ${m.origem || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Destino:</strong> ${m.destino || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Horário (início):</strong> ${m.horarioInicio || ''} &nbsp;&nbsp;|&nbsp;&nbsp;
-                                <strong>Horário (término):</strong> ${m.horarioTermino || ''}<br>
+                                <strong>Número de Estudantes Transportados:</strong> ${escAttr(m.numEstudantes || '')} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Distância Percorrida em KM (Ida e Volta):</strong> ${escAttr(m.kmIdaVolta || '')}<br>
+                                <strong>Origem:</strong> ${escAttr(m.origem || '')} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Destino:</strong> ${escAttr(m.destino || '')} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Horário (início):</strong> ${escAttr(m.horarioInicio || '')} &nbsp;&nbsp;|&nbsp;&nbsp;
+                                <strong>Horário (término):</strong> ${escAttr(m.horarioTermino || '')}<br>
                                 <strong>Percurso projetado (localidades, sítios, fazendas, engenho, distrito ou comunidades):</strong><br>
-                                ${m.percursoLocalidades || m.rota || ''}<br><br>
+                                ${escAttr(m.percursoLocalidades || m.rota || '')}<br><br>
                                 <strong>Tipos de estradas que o veículo percorre:</strong>
                                 ${chk('asfalto')} asfalto; ${chk('terraplanagem')} terraplanagem; ${chk('barro')} barro; ${chk('vicinais')} vicinais; ou ${chk('outros')} outros.
                             </td>
                         </tr>
                         <tr><td colspan="4"><strong>DADOS FINANCEIROS PARA PAGAMENTO</strong></td></tr>
-                        <tr><td colspan="2"><strong>Quantidade de Viagens por dia letivo:</strong></td><td colspan="2">${m.qtdViagensDia || ''}</td></tr>
-                        <tr><td colspan="2"><strong>Valor do Km em R$:</strong></td><td colspan="2">${m.valorKm || ''}</td></tr>
-                        <tr><td colspan="2"><strong>Valor Unitário de cada viagem por dia em R$:</strong></td><td colspan="2">${m.valorUnitarioViagem || ''}</td></tr>
-                        <tr><td colspan="2"><strong>Valor Total Estimado das Viagens para 67 dias letivos em R$:</strong></td><td colspan="2">${m.valorTotal67Dias || ''}</td></tr>
-                        <tr><td colspan="4"><strong>OBSERVAÇÕES IMPORTANTES:</strong><br>${m.obs || ''}</td></tr>
+                        <tr><td colspan="2"><strong>Quantidade de Viagens por dia letivo:</strong></td><td colspan="2">${escAttr(m.qtdViagensDia || '')}</td></tr>
+                        <tr><td colspan="2"><strong>Valor do Km em R$:</strong></td><td colspan="2">${escAttr(m.valorKm || '')}</td></tr>
+                        <tr><td colspan="2"><strong>Valor Unitário de cada viagem por dia em R$:</strong></td><td colspan="2">${escAttr(m.valorUnitarioViagem || '')}</td></tr>
+                        <tr><td colspan="2"><strong>Valor Total Estimado das Viagens para 67 dias letivos em R$:</strong></td><td colspan="2">${escAttr(m.valorTotal67Dias || '')}</td></tr>
+                        <tr><td colspan="4"><strong>OBSERVAÇÕES IMPORTANTES:</strong><br>${escAttr(m.obs || '')}</td></tr>
                     </table>
 
                     <p style="font-size: 9.5px; text-align: justify;">
                         Declaro estar ciente de minhas responsabilidades legais, em especial no que se refere ao cumprimento das normas de trânsito para o Transporte Escolar, bem como sobre os valores a serem pagos após a execução do serviço. Também declaro que tenho ciência que os custos com combustível e manutenção do veículo são de minha inteira responsabilidade, assim como que sobre valor bruto de cada parcela incidirá os descontos legais de impostos.
                     </p>
-                    <p style="text-align: right; margin-top: 15px;">${m.municipio} - PE, _____ de ______________ de 2026.</p>
+                    <p style="text-align: right; margin-top: 15px;">${escAttr(m.municipio)} - PE, _____ de ______________ de 2026.</p>
 
                     <div class="assinaturas">
                         <div class="ass-box">Assinatura do Motorista</div>
@@ -2017,9 +2051,9 @@
                 const filtrados = (bancoDados.eja.motoristas || []).filter(m => !m.excluido && (filtroMun === "TODOS" || m.municipio === filtroMun));
                 tbody.innerHTML = filtrados.map(m => `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-2.5 font-bold text-blue-950">${m.municipio}</td>
-                        <td class="p-2.5 font-extrabold text-slate-900">${m.nome}</td>
-                        <td class="p-2.5"><input type="text" value="${m.escolaCertificadora || m.escola || ''}" onchange="atualizarCampoMotorista('${m.id}', 'escola', this.value)" placeholder="Escola..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
+                        <td class="p-2.5 font-bold text-blue-950">${escAttr(m.municipio)}</td>
+                        <td class="p-2.5 font-extrabold text-slate-900">${escAttr(m.nome)}</td>
+                        <td class="p-2.5"><input type="text" value="${escAttr(m.escolaCertificadora || m.escola || '')}" onchange="atualizarEscolaMotorista('${m.id}', this.value)" placeholder="Escola..." class="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
                         <td class="p-2.5">
                             <select onchange="atualizarCampoMotorista('${m.id}', 'turno', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs">
                                 <option value="Noite" ${(m.turno || 'Noite') === 'Noite' ? 'selected' : ''}>Noite</option>
@@ -2028,8 +2062,8 @@
                                 <option value="Integral" ${m.turno === 'Integral' ? 'selected' : ''}>Integral</option>
                             </select>
                         </td>
-                        <td class="p-2.5"><input type="number" value="${m.diasLetivos || '20'}" onchange="atualizarCampoMotorista('${m.id}', 'diasLetivos', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
-                        <td class="p-2.5"><input type="text" value="${m.kmIdaVolta || m.kmDia || ''}" onchange="atualizarCampoMotorista('${m.id}', 'kmDia', this.value)" placeholder="KM" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
+                        <td class="p-2.5"><input type="number" value="${escAttr(m.diasLetivos || '20')}" onchange="atualizarCampoMotorista('${m.id}', 'diasLetivos', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
+                        <td class="p-2.5"><input type="text" value="${escAttr(m.kmIdaVolta || m.kmDia || '')}" onchange="atualizarCampoMotorista('${m.id}', 'kmDia', this.value)" placeholder="KM" class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs"></td>
                         <td class="p-2.5">
                             <select onchange="atualizarCampoMotorista('${m.id}', 'statusAnexo2', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold ${m.statusAnexo2 === 'Assinado OK' ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50'}">
                                 <option value="Pendente" ${m.statusAnexo2 !== 'Assinado OK' ? 'selected' : ''}>⏳ Pendente</option>
@@ -2042,7 +2076,7 @@
                                     ${m.anexo2Arquivo ? 'Trocar' : '📤 Anexar'}
                                     <input type="file" accept=".pdf,image/*" class="hidden" onchange="uploadAnexo2Motorista(event, '${m.id}')">
                                 </label>
-                                ${m.anexo2Arquivo && m.anexo2Arquivo.dataUrl ? `<a href="${m.anexo2Arquivo.dataUrl}" download="${m.anexo2Arquivo.nome}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">⬇</a>` : ''}
+                                ${m.anexo2Arquivo && m.anexo2Arquivo.dataUrl ? `<a href="${m.anexo2Arquivo.dataUrl}" download="${escAttr(m.anexo2Arquivo.nome)}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">⬇</a>` : ''}
                             </div>
                         </td>
                     </tr>
@@ -2057,8 +2091,8 @@
             }
             lista.innerHTML = itens.map(a => `
                 <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-800">📄 ${a.nome} (${a.dataEnvio})</span>
-                    ${a.dataUrl ? `<a href="${a.dataUrl}" download="${a.nome}" class="px-3 py-1.5 rounded-lg bg-blue-950 text-white font-bold">⬇ Baixar</a>` : ''}
+                    <span class="font-bold text-slate-800">📄 ${escAttr(a.nome)} (${escAttr(a.dataEnvio)})</span>
+                    ${a.dataUrl ? `<a href="${a.dataUrl}" download="${escAttr(a.nome)}" class="px-3 py-1.5 rounded-lg bg-blue-950 text-white font-bold">⬇ Baixar</a>` : ''}
                 </div>
             `).join("");
         }
@@ -2106,11 +2140,11 @@
                     th { background: #1e293b; color: #fff; }
                 </style></head><body>
                 <h2>GRE SERTÃO CENTRAL — ANEXO II (EJA CAMPO)</h2>
-                <p class="sub">Mês de Referência: <strong>${mes}</strong> • Filtro: <strong>${filtroMun}</strong></p>
+                <p class="sub">Mês de Referência: <strong>${escAttr(mes)}</strong> • Filtro: <strong>${escAttr(filtroMun)}</strong></p>
                 <table>
                     <thead><tr><th>Município</th><th>Motorista</th><th>Escola / Polo</th><th>Turno</th><th>Dias Letivos</th><th>KM/Dia</th><th>Status</th></tr></thead>
                     <tbody>
-                        ${filtrados.map(m => `<tr><td>${m.municipio}</td><td>${m.nome}</td><td>${m.escolaCertificadora || m.escola || '-'}</td><td>${m.turno || 'Noite'}</td><td>${m.diasLetivos || '20'}</td><td>${m.kmIdaVolta || m.kmDia || '-'}</td><td>${m.statusAnexo2 || 'Pendente'}</td></tr>`).join('')}
+                        ${filtrados.map(m => `<tr><td>${escAttr(m.municipio)}</td><td>${escAttr(m.nome)}</td><td>${escAttr(m.escolaCertificadora || m.escola || '-')}</td><td>${escAttr(m.turno || 'Noite')}</td><td>${escAttr(m.diasLetivos || '20')}</td><td>${escAttr(m.kmIdaVolta || m.kmDia || '-')}</td><td>${escAttr(m.statusAnexo2 || 'Pendente')}</td></tr>`).join('')}
                     </tbody>
                 </table>
                 <script>window.onload = () => window.print();<\/script>
@@ -2241,7 +2275,6 @@
                 bancoDados.eja.excluidos = bancoDados.eja.excluidos.filter(x => String(x.id) !== String(id));
                 bancoDados.eja.excluidos.unshift(registroExcluido);
 
-                // Atualiza a tela imediatamente antes da rede
                 atualizarContadoresEja();
                 renderizarMotoristasEja();
                 renderizarAnexo2Eja();
@@ -2311,12 +2344,12 @@
             lista.innerHTML = itens.map(m => `
                 <div class="p-3.5 rounded-xl border border-rose-200/70 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div>
-                        <span class="font-extrabold text-slate-900">${m.nome}</span>
-                        <span class="text-slate-600"> • ${m.municipio}</span>
+                        <span class="font-extrabold text-slate-900">${escAttr(m.nome)}</span>
+                        <span class="text-slate-600"> • ${escAttr(m.municipio)}</span>
                         <div class="text-[11px] text-slate-500 mt-0.5">
-                            Excluído em ${m.dataExclusao || (m.excluidoEm ? new Date(m.excluidoEm).toLocaleDateString("pt-BR") : "-")}
-                            ${m.excluidoPor ? ` por <strong>${m.excluidoPor}</strong>` : ""}
-                            ${m.placa ? ` • Placa: ${m.placa}` : ""}
+                            Excluído em ${escAttr(m.dataExclusao || (m.excluidoEm ? new Date(m.excluidoEm).toLocaleDateString("pt-BR") : "-"))}
+                            ${m.excluidoPor ? ` por <strong>${escAttr(m.excluidoPor)}</strong>` : ""}
+                            ${m.placa ? ` • Placa: ${escAttr(m.placa)}` : ""}
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -2349,9 +2382,18 @@
             lista.innerHTML = (bancoDados.eja.lembretes || []).map(l => `
                 <div onclick="toggleLembreteEja('${l.id}')" class="cursor-pointer p-3 rounded-xl border ${l.concluido ? 'border-emerald-200 bg-emerald-50/40 line-through text-slate-400' : 'border-slate-200 bg-white text-slate-800'} text-xs font-semibold flex items-center gap-2">
                     <span>${l.concluido ? '✅' : '📌'}</span>
-                    <span>${l.texto}</span>
+                    <span>${escAttr(l.texto)}</span>
                 </div>
             `).join("");
+        }
+
+        function dispararDownloadBlob(blob, nomeArquivo) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = nomeArquivo;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
         }
 
         async function unificarPdfsAnexadosMotorista(id) {
@@ -2389,11 +2431,7 @@
                 }
                 const pdfBytes = await pdfFinal.save();
                 const blob = new Blob([pdfBytes], { type: "application/pdf" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = `Dossie_EJA_${mot.nome.replace(/\s+/g, "_")}.pdf`;
-                a.click();
+                dispararDownloadBlob(blob, `Dossie_EJA_${mot.nome.replace(/\s+/g, "_")}.pdf`);
                 mostrarToast(`PDF unificado de ${mot.nome} gerado com sucesso!`, "📑");
             } catch (err) {
                 mostrarToast("Erro ao unificar os PDFs anexados deste motorista.", "❌");
@@ -2418,11 +2456,7 @@
                 }
                 const pdfBytes = await pdfFinal.save();
                 const blob = new Blob([pdfBytes], { type: "application/pdf" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = `Dossie_EJA_${(mot?.nome || "Motorista").replace(/\s+/g, "_")}.pdf`;
-                a.click();
+                dispararDownloadBlob(blob, `Dossie_EJA_${(mot?.nome || "Motorista").replace(/\s+/g, "_")}.pdf`);
                 mostrarToast(`PDF unificado de ${mot?.nome || "Motorista"} baixado!`, "📑");
             } catch (err) {
                 mostrarToast("Erro ao unificar PDFs. Verifique se os arquivos são válidos.", "❌");
@@ -2506,9 +2540,6 @@
                             if (typeof window._aplicarDadosNuvem === 'function') {
                                 window._aplicarDadosNuvem(dadosRemotos);
                             }
-                            if (typeof window.carregarSupabase === 'function') {
-                                window.carregarSupabase();
-                            }
                         } catch (e) {
                             console.error('Erro ao ler dados da nuvem:', e);
                         }
@@ -2536,7 +2567,6 @@
             "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmaWd3ZWF6dG52c253dGtwYWtqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NDEyNTQsImV4cCI6MjExNDAxNzI1NH0.hnu87Y8C8apgF2jhmdP78Rm1Ru9jQvmZcWeC_Oy-MLU"
         );
 
-        // === SUPABASE: ESCOLAS POR MUNICÍPIO (escolas_municipios) ===
         const TABELA_ESCOLAS_SUPABASE = "escolas_municipios";
         const TABELA_MUNICIPIOS_SUPABASE = "municipios_pendencias";
         let _carregandoSupabase = false;
@@ -2659,7 +2689,7 @@
                 const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
                 if (error) {
                     console.error("Erro ao carregar motoristas_eja:", error);
-                } else if (Array.isArray(motoristas) && motoristas.length > 0 && window.bancoDados?.eja?.motoristas) {
+                } else if (Array.isArray(motoristas) && window.bancoDados?.eja?.motoristas) {
                     const mapaRemoto = new Map();
                     for (const row of motoristas) {
                         const chave = String(row.codigo_app ?? row.id ?? "").trim();
@@ -2684,27 +2714,30 @@
                     }
 
                     const idsJaProcessados = new Set();
+                    const listaFinal = [];
 
-                    // 1. Atualiza os motoristas ativos que já existem na lista local
-                    const atualizados = window.bancoDados.eja.motoristas
-                        .filter(localMot => !localMot.excluido && !idsExcluidos.has(String(localMot.id)))
-                        .map((localMot) => {
-                            const chave = String(localMot.id).trim();
-                            const row = mapaRemoto.get(chave);
-                            if (!row) return localMot;
+                    for (const localMot of window.bancoDados.eja.motoristas) {
+                        const chave = String(localMot.id).trim();
+                        if (localMot.excluido || idsExcluidos.has(chave)) continue;
 
-                            idsJaProcessados.add(chave);
-                            const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
-                            return {
-                                ...localMot,
-                                ...dadosExtra,
-                                id: localMot.id,
-                                nome: row.nome || dadosExtra.nome || localMot.nome,
-                                cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
-                            };
+                        const row = mapaRemoto.get(chave);
+                        if (!row) {
+                            // Se já existe no banco remoto alguma vez e foi deletado, não reintroduz; mantém apenas se não veio nada do banco
+                            if (motoristas.length === 0) listaFinal.push(localMot);
+                            continue;
+                        }
+
+                        idsJaProcessados.add(chave);
+                        const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+                        listaFinal.push({
+                            ...localMot,
+                            ...dadosExtra,
+                            id: localMot.id,
+                            nome: row.nome || dadosExtra.nome || localMot.nome,
+                            cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
                         });
+                    }
 
-                    // 2. Adiciona os motoristas ativos novos que só existem no Supabase
                     for (const [chave, row] of mapaRemoto.entries()) {
                         if (idsJaProcessados.has(chave) || idsExcluidos.has(chave)) continue;
 
@@ -2712,7 +2745,7 @@
                         const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || "SALGUEIRO";
                         const nome = row.nome || dadosExtra.nome || "MOTORISTA SEM NOME";
 
-                        atualizados.push({
+                        listaFinal.push({
                             id: chave,
                             municipio,
                             nome,
@@ -2734,10 +2767,9 @@
                         });
                     }
 
-                    window.bancoDados.eja.motoristas = atualizados;
+                    window.bancoDados.eja.motoristas = listaFinal;
                 }
 
-                // Carrega e mescla municípios, depois escolas para manter o merge de anexos/edições
                 await carregarMunicipiosSupabase(sb);
                 await carregarEscolasSupabase(sb);
 
