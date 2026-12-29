@@ -447,13 +447,13 @@
                     <!-- Sub-abas EJA Campo -->
                     <div class="px-5 sm:px-6 border-t border-slate-100 flex flex-wrap gap-2 py-3 bg-slate-50/70">
                         <button onclick="mudarAbaEja('motoristas')" id="tab-eja-motoristas" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-blue-950 text-white">
-                            🚐 Motoristas por Município (26)
+                            🚐 Motoristas por Município (<span id="contador-eja-ativos">26</span>)
                         </button>
                         <button onclick="mudarAbaEja('anexo2')" id="tab-eja-anexo2" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200">
                             📋 Anexo II — Motoristas
                         </button>
                         <button onclick="mudarAbaEja('excluidos')" id="tab-eja-excluidos" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200">
-                            🚫 Motoristas Excluídos
+                            🚫 Motoristas Excluídos (<span id="contador-eja-excluidos">0</span>)
                         </button>
                         <button onclick="mudarAbaEja('lembretes')" id="tab-eja-lembretes" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-white text-slate-600 border border-slate-200">
                             ⏰ Lembretes e Prazos
@@ -466,12 +466,12 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-2">
                             <select id="filtro-eja-municipio" onchange="renderizarMotoristasEja()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
-                                <option value="TODOS">Todos os Municípios (26)</option>
-                                <option value="SALGUEIRO">Salgueiro (9)</option>
-                                <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte (8)</option>
-                                <option value="PARNAMIRIM">Parnamirim (6)</option>
-                                <option value="SERRITA">Serrita (2)</option>
-                                <option value="VERDEJANTE">Verdejante (1)</option>
+                                <option value="TODOS">Todos os Municípios</option>
+                                <option value="SALGUEIRO">Salgueiro</option>
+                                <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte</option>
+                                <option value="PARNAMIRIM">Parnamirim</option>
+                                <option value="SERRITA">Serrita</option>
+                                <option value="VERDEJANTE">Verdejante</option>
                                 <option value="CEDRO">Cedro</option>
                                 <option value="MIRANDIBA">Mirandiba</option>
                                 <option value="TERRA NOVA">Terra Nova</option>
@@ -560,12 +560,12 @@
                                 <option value="DEZEMBRO / 2026">DEZEMBRO / 2026</option>
                             </select>
                             <select id="filtro-anexo2-municipio" onchange="renderizarAnexo2Eja()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
-                                <option value="TODOS">Todos os Municípios (26)</option>
-                                <option value="SALGUEIRO">Salgueiro (9)</option>
-                                <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte (8)</option>
-                                <option value="PARNAMIRIM">Parnamirim (6)</option>
-                                <option value="SERRITA">Serrita (2)</option>
-                                <option value="VERDEJANTE">Verdejante (1)</option>
+                                <option value="TODOS">Todos os Municípios</option>
+                                <option value="SALGUEIRO">Salgueiro</option>
+                                <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte</option>
+                                <option value="PARNAMIRIM">Parnamirim</option>
+                                <option value="SERRITA">Serrita</option>
+                                <option value="VERDEJANTE">Verdejante</option>
                             </select>
                             <button onclick="imprimirRelatorioAnexo2()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm">
                                 🖨️ Imprimir Tabela Anexo II
@@ -598,7 +598,13 @@
 
                 <!-- EJA ABA 3: EXCLUÍDOS -->
                 <div id="conteudo-eja-excluidos" class="hidden card-surface bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-                    <h3 class="font-extrabold text-lg text-slate-900">Histórico de Motoristas Excluídos / Substituídos</h3>
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-lg text-slate-900">Motoristas Excluídos / Substituídos</h3>
+                            <p class="text-xs text-slate-500">Registros removidos da lista ativa. Você pode restaurar um motorista ou apagar definitivamente.</p>
+                        </div>
+                        <input type="text" id="busca-eja-excluido" oninput="renderizarExcluidosEja()" placeholder="Buscar na lixeira..." class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                    </div>
                     <div id="lista-excluidos-eja" class="space-y-2"></div>
                 </div>
 
@@ -801,6 +807,15 @@
         let motoristasExpandidos = {};
         let temaAtual = "dia";
 
+        function atualizarContadoresEja() {
+            const ativos = (bancoDados.eja?.motoristas || []).length;
+            const excluidos = (bancoDados.eja?.excluidos || []).length;
+            const elAtivos = document.getElementById("contador-eja-ativos");
+            const elExcluidos = document.getElementById("contador-eja-excluidos");
+            if (elAtivos) elAtivos.textContent = ativos;
+            if (elExcluidos) elExcluidos.textContent = excluidos;
+        }
+
         window._obterDadosLocaisParaNuvem = () => bancoDados;
         window._aplicarDadosNuvem = (dadosRemotos) => {
             if (!dadosRemotos || typeof dadosRemotos !== "object" || Array.isArray(dadosRemotos)) return;
@@ -819,11 +834,19 @@
             if (!bancoDados.eja || !Array.isArray(bancoDados.eja.motoristas)) {
                 bancoDados.eja = criarBancoPadrao().eja;
             }
+            if (!Array.isArray(bancoDados.eja.excluidos)) {
+                bancoDados.eja.excluidos = [];
+            }
+            // Garante que nenhum motorista já excluído permaneça na lista ativa
+            const idsExcluidos = new Set((bancoDados.eja.excluidos || []).map(x => String(x.id)));
+            bancoDados.eja.motoristas = (bancoDados.eja.motoristas || []).filter(m => !m.excluido && !idsExcluidos.has(String(m.id)));
             bancoDados.versaoMotoristas = "v5_planilha_oficial_26";
+            atualizarContadoresEja();
             atualizarTelaAtiva();
         };
 
         function persistirAlteracoes() {
+            atualizarContadoresEja();
             if (typeof window._salvarNaNuvem === "function") {
                 window._salvarNaNuvem(bancoDados);
             }
@@ -879,6 +902,7 @@
             }
             document.getElementById("login-erro").classList.add("hidden");
             document.getElementById("usuario-logado-nome").textContent = usuario;
+            window.operadorAtual = usuario;
             document.getElementById("tela-login").classList.add("hidden");
             document.getElementById("sistema-principal").classList.remove("hidden");
             irParaInicio();
@@ -903,6 +927,7 @@
         }
 
         function atualizarTelaAtiva() {
+            atualizarContadoresEja();
             if (!document.getElementById("visao-inicio").classList.contains("hidden")) {
                 renderizarGradeInicio();
             } else if (!document.getElementById("visao-municipio").classList.contains("hidden") && municipioAtual) {
@@ -1418,6 +1443,7 @@
             document.getElementById("visao-municipio").classList.add("hidden");
             document.getElementById("visao-eja").classList.remove("hidden");
             document.getElementById("btn-voltar-inicio").classList.remove("hidden");
+            atualizarContadoresEja();
             mudarAbaEja("motoristas");
             renderizarMotoristasEja();
             renderizarAnexo2Eja();
@@ -1438,6 +1464,7 @@
                     painel.classList.add("hidden");
                 }
             });
+            if (aba === "excluidos") renderizarExcluidosEja();
         }
 
         function alternarExpandirMotorista(id) {
@@ -1453,11 +1480,13 @@
         }
 
         function renderizarMotoristasEja() {
+            atualizarContadoresEja();
             const filtroMun = document.getElementById("filtro-eja-municipio").value;
             const busca = document.getElementById("busca-eja-motorista").value.trim().toUpperCase();
             const lista = document.getElementById("lista-motoristas-eja");
 
             const filtrados = (bancoDados.eja.motoristas || []).filter(m => {
+                if (m.excluido) return false;
                 const okMun = filtroMun === "TODOS" || m.municipio === filtroMun;
                 const okBusca = !busca ||
                     m.nome.toUpperCase().includes(busca) ||
@@ -1793,7 +1822,7 @@
                                     ${(m.docs || []).map(d => d.dataUrl ? `<a href="${d.dataUrl}" download="${d.nome}" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">⬇ ${d.nome}</a>` : `<span class="text-[11px] text-slate-500">📄 ${d.nome}</span>`).join('')}
                                 </div>
                                 <button onclick="excluirMotoristaEja('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 border border-rose-200 hover:bg-rose-50">
-                                    🚫 Mover p/ Excluídos
+                                    🚫 Excluir p/ Motoristas Excluídos
                                 </button>
                             </div>
                         </div>
@@ -1970,7 +1999,7 @@
             const filtroMun = document.getElementById("filtro-anexo2-municipio")?.value || "TODOS";
             const tbody = document.getElementById("tabela-anexo2-motoristas");
             if (tbody) {
-                const filtrados = (bancoDados.eja.motoristas || []).filter(m => filtroMun === "TODOS" || m.municipio === filtroMun);
+                const filtrados = (bancoDados.eja.motoristas || []).filter(m => !m.excluido && (filtroMun === "TODOS" || m.municipio === filtroMun));
                 tbody.innerHTML = filtrados.map(m => `
                     <tr class="hover:bg-slate-50">
                         <td class="p-2.5 font-bold text-blue-950">${m.municipio}</td>
@@ -2045,7 +2074,7 @@
         function imprimirRelatorioAnexo2() {
             const mes = bancoDados.eja.mesReferenciaAnexo2 || "MARÇO / 2026";
             const filtroMun = document.getElementById("filtro-anexo2-municipio")?.value || "TODOS";
-            const filtrados = (bancoDados.eja.motoristas || []).filter(m => filtroMun === "TODOS" || m.municipio === filtroMun);
+            const filtrados = (bancoDados.eja.motoristas || []).filter(m => !m.excluido && (filtroMun === "TODOS" || m.municipio === filtroMun));
             const win = window.open("", "_blank");
             if (!win) {
                 mostrarToast("Permita pop-ups para imprimir o relatório.", "⚠️");
@@ -2102,6 +2131,7 @@
                 diasLetivos: "20",
                 statusAnexo2: "Pendente",
                 status: "Pendente",
+                excluido: false,
                 anexos: {},
                 docs: []
             };
@@ -2181,46 +2211,98 @@
             const idx = bancoDados.eja.motoristas.findIndex(m => m.id === id);
             if (idx === -1) return;
             const mot = bancoDados.eja.motoristas[idx];
-            abrirConfirm("Mover para Excluídos", `Deseja mover ${mot.nome} (${mot.municipio}) para a lista de motoristas excluídos/substituídos?`, () => {
-                bancoDados.eja.motoristas.splice(idx, 1);
-                if (!bancoDados.eja.excluidos) bancoDados.eja.excluidos = [];
-                bancoDados.eja.excluidos.unshift({ ...mot, dataExclusao: new Date().toLocaleDateString("pt-BR") });
+            abrirConfirm("Excluir Motorista", `Deseja excluir ${mot.nome} (${mot.municipio})? Ele será removido da lista ativa e movido para "Motoristas Excluídos" com opção de restauração.`, async () => {
+                const [removido] = bancoDados.eja.motoristas.splice(idx, 1);
+                delete motoristasExpandidos[id];
+
+                if (!Array.isArray(bancoDados.eja.excluidos)) bancoDados.eja.excluidos = [];
+                const registroExcluido = {
+                    ...removido,
+                    excluido: true,
+                    excluidoEm: new Date().toISOString(),
+                    dataExclusao: new Date().toLocaleDateString("pt-BR"),
+                    excluidoPor: window.operadorAtual || document.getElementById("usuario-logado-nome")?.textContent || "RONALDO"
+                };
+                bancoDados.eja.excluidos = bancoDados.eja.excluidos.filter(x => String(x.id) !== String(id));
+                bancoDados.eja.excluidos.unshift(registroExcluido);
+
+                if (typeof window.excluirMotoristaSupabase === "function") {
+                    await window.excluirMotoristaSupabase(registroExcluido);
+                }
+
                 persistirAlteracoes();
                 renderizarMotoristasEja();
+                renderizarAnexo2Eja();
                 renderizarExcluidosEja();
-                mostrarToast("Motorista movido para excluídos.", "🚫");
+                mostrarToast("Motorista excluído e movido para Motoristas Excluídos.", "🚫");
             });
         }
 
         function restaurarMotoristaEja(id) {
-            const idx = (bancoDados.eja.excluidos || []).findIndex(m => m.id === id);
+            const idx = (bancoDados.eja.excluidos || []).findIndex(m => String(m.id) === String(id));
             if (idx === -1) return;
-            const mot = bancoDados.eja.excluidos.splice(idx, 1)[0];
-            bancoDados.eja.motoristas.push(mot);
+            const item = bancoDados.eja.excluidos.splice(idx, 1)[0];
+            const { excluido, excluidoEm, dataExclusao, excluidoPor, ...restaurado } = item;
+            restaurado.excluido = false;
+
+            bancoDados.eja.motoristas = bancoDados.eja.motoristas.filter(m => String(m.id) !== String(id));
+            bancoDados.eja.motoristas.unshift(restaurado);
+
             if (typeof window.salvarMotoristaSupabase === "function") {
-                window.salvarMotoristaSupabase(mot);
+                window.salvarMotoristaSupabase(restaurado);
             }
             persistirAlteracoes();
             renderizarMotoristasEja();
+            renderizarAnexo2Eja();
             renderizarExcluidosEja();
             mostrarToast("Motorista restaurado para a lista ativa!");
         }
 
+        function excluirMotoristaDefinitivoEja(id) {
+            const idx = (bancoDados.eja.excluidos || []).findIndex(m => String(m.id) === String(id));
+            if (idx === -1) return;
+            const mot = bancoDados.eja.excluidos[idx];
+            abrirConfirm("Apagar Definitivamente", `Deseja apagar ${mot.nome} de vez? Esta ação não poderá ser desfeita.`, async () => {
+                bancoDados.eja.excluidos.splice(idx, 1);
+                if (typeof window.excluirMotoristaSupabase === "function") {
+                    await window.excluirMotoristaSupabase(mot);
+                }
+                persistirAlteracoes();
+                renderizarExcluidosEja();
+                mostrarToast("Registro apagado definitivamente.", "🗑️");
+            });
+        }
+
         function renderizarExcluidosEja() {
+            atualizarContadoresEja();
             const lista = document.getElementById("lista-excluidos-eja");
             if (!lista) return;
-            const itens = bancoDados.eja.excluidos || [];
+            const busca = (document.getElementById("busca-eja-excluido")?.value || "").trim().toUpperCase();
+            const itens = (bancoDados.eja.excluidos || []).filter(m =>
+                !busca ||
+                String(m.nome || "").toUpperCase().includes(busca) ||
+                String(m.municipio || "").toUpperCase().includes(busca) ||
+                String(m.placa || "").toUpperCase().includes(busca)
+            );
             if (itens.length === 0) {
-                lista.innerHTML = `<p class="text-xs text-slate-400">Nenhum motorista excluído ou substituído.</p>`;
+                lista.innerHTML = `<p class="text-xs text-slate-400">Nenhum motorista na aba Motoristas Excluídos.</p>`;
                 return;
             }
             lista.innerHTML = itens.map(m => `
-                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3 text-xs">
+                <div class="p-3.5 rounded-xl border border-rose-200/70 bg-rose-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div>
-                        <span class="font-extrabold text-slate-800">${m.nome}</span>
-                        <span class="text-slate-500"> • ${m.municipio} (Movido em ${m.dataExclusao || '-'})</span>
+                        <span class="font-extrabold text-slate-900">${m.nome}</span>
+                        <span class="text-slate-600"> • ${m.municipio}</span>
+                        <div class="text-[11px] text-slate-500 mt-0.5">
+                            Excluído em ${m.dataExclusao || (m.excluidoEm ? new Date(m.excluidoEm).toLocaleDateString("pt-BR") : "-")}
+                            ${m.excluidoPor ? ` por <strong>${m.excluidoPor}</strong>` : ""}
+                            ${m.placa ? ` • Placa: ${m.placa}` : ""}
+                        </div>
                     </div>
-                    <button onclick="restaurarMotoristaEja('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">↩ Restaurar</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="restaurarMotoristaEja('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">↩ Restaurar</button>
+                        <button onclick="excluirMotoristaDefinitivoEja('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">🗑️ Apagar de vez</button>
+                    </div>
                 </div>
             `).join("");
         }
@@ -2549,6 +2631,10 @@
 
             try {
                 if (!window.bancoDados) return;
+                if (!Array.isArray(window.bancoDados.eja.excluidos)) {
+                    window.bancoDados.eja.excluidos = [];
+                }
+                const idsExcluidos = new Set(window.bancoDados.eja.excluidos.map(m => String(m.id)));
 
                 const { data: motoristas, error } = await sb.from("motoristas_eja").select("*");
                 if (error) {
@@ -2557,31 +2643,50 @@
                     const mapaRemoto = new Map();
                     for (const row of motoristas) {
                         const chave = String(row.codigo_app ?? row.id ?? "").trim();
-                        if (chave) mapaRemoto.set(chave, row);
+                        if (!chave) continue;
+                        const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+                        if (dadosExtra.excluido || idsExcluidos.has(chave)) {
+                            const jaNaLixeira = window.bancoDados.eja.excluidos.some(x => String(x.id) === chave);
+                            if (!jaNaLixeira) {
+                                window.bancoDados.eja.excluidos.unshift({
+                                    ...dadosExtra,
+                                    id: chave,
+                                    nome: row.nome || dadosExtra.nome || "MOTORISTA SEM NOME",
+                                    cpf: row.cpf ?? dadosExtra.cpf ?? "",
+                                    excluido: true,
+                                    dataExclusao: dadosExtra.dataExclusao || new Date().toLocaleDateString("pt-BR")
+                                });
+                                idsExcluidos.add(chave);
+                            }
+                            continue;
+                        }
+                        mapaRemoto.set(chave, row);
                     }
 
                     const idsJaProcessados = new Set();
 
-                    // 1. Atualiza os motoristas que já existem na lista local
-                    const atualizados = window.bancoDados.eja.motoristas.map((localMot) => {
-                        const chave = String(localMot.id).trim();
-                        const row = mapaRemoto.get(chave);
-                        if (!row) return localMot;
+                    // 1. Atualiza os motoristas ativos que já existem na lista local
+                    const atualizados = window.bancoDados.eja.motoristas
+                        .filter(localMot => !localMot.excluido && !idsExcluidos.has(String(localMot.id)))
+                        .map((localMot) => {
+                            const chave = String(localMot.id).trim();
+                            const row = mapaRemoto.get(chave);
+                            if (!row) return localMot;
 
-                        idsJaProcessados.add(chave);
-                        const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
-                        return {
-                            ...localMot,
-                            ...dadosExtra,
-                            id: localMot.id,
-                            nome: row.nome || dadosExtra.nome || localMot.nome,
-                            cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
-                        };
-                    });
+                            idsJaProcessados.add(chave);
+                            const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
+                            return {
+                                ...localMot,
+                                ...dadosExtra,
+                                id: localMot.id,
+                                nome: row.nome || dadosExtra.nome || localMot.nome,
+                                cpf: row.cpf ?? dadosExtra.cpf ?? localMot.cpf
+                            };
+                        });
 
-                    // 2. Adiciona os motoristas novos que só existem no Supabase
+                    // 2. Adiciona os motoristas ativos novos que só existem no Supabase
                     for (const [chave, row] of mapaRemoto.entries()) {
-                        if (idsJaProcessados.has(chave)) continue;
+                        if (idsJaProcessados.has(chave) || idsExcluidos.has(chave)) continue;
 
                         const dadosExtra = (row.dados && typeof row.dados === "object") ? row.dados : {};
                         const municipio = dadosExtra.municipio || dadosExtra.cidadeTurma || "SALGUEIRO";
@@ -2602,6 +2707,7 @@
                             diasLetivos: dadosExtra.diasLetivos || "20",
                             statusAnexo2: dadosExtra.statusAnexo2 || "Pendente",
                             status: dadosExtra.status || "Pendente",
+                            excluido: false,
                             anexos: dadosExtra.anexos || {},
                             docs: dadosExtra.docs || [],
                             ...dadosExtra
@@ -2634,7 +2740,7 @@
                 codigo_app: idCodigo,
                 nome: mot.nome ?? "",
                 cpf: mot.cpf ?? null,
-                dados: mot
+                dados: { ...mot, excluido: Boolean(mot.excluido) }
             };
 
             const { error } = await sb
@@ -2645,6 +2751,21 @@
         }
 
         window.salvarMotoristaSupabase = salvarMotoristaNoSupabase;
+
+        window.excluirMotoristaSupabase = async function (mot) {
+            if (!mot || !sb) return;
+            const idCodigo = String(mot.id ?? mot.codigo_app ?? "");
+            if (!idCodigo) return;
+
+            const { error } = await sb
+                .from("motoristas_eja")
+                .delete()
+                .eq("codigo_app", idCodigo);
+
+            if (error) {
+                console.error("Erro ao excluir motorista no Supabase:", error);
+            }
+        };
 
         window.salvarMunicipioSupabase = async function (linha) {
             if (!linha || !sb) return;
