@@ -78,6 +78,19 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Agenda Flutuante de Demandas e Pendências */
+        .agenda-flutuante-card {
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+        .agenda-flutuante-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 36px -10px rgba(15, 23, 42, 0.22), 0 8px 16px -6px rgba(15, 23, 42, 0.12);
+        }
+        body.tema-noite .agenda-flutuante-card {
+            box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.55);
+        }
     </style>
 </head>
 <body class="tema-dia min-h-screen flex flex-col">
@@ -119,6 +132,47 @@
             <div class="flex justify-end gap-2">
                 <button onclick="fecharConfirm()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50">Cancelar</button>
                 <button id="confirm-btn-ok" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nova Demanda Flutuante -->
+    <div id="modal-agenda-demanda" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="card-surface bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-900 text-base">📅 Nova Demanda na Agenda</h3>
+                <button onclick="fecharModalAgendaDemanda()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Descrição / Pendência *</label>
+                    <input type="text" id="agenda-inp-titulo" placeholder="Ex: Cobrar envio do Anexo III assinado" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Município / Setor</label>
+                    <select id="agenda-inp-local" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                        <option value="GERAL">Geral / GRE</option>
+                        <option value="CEDRO">Cedro</option>
+                        <option value="MIRANDIBA">Mirandiba</option>
+                        <option value="PARNAMIRIM">Parnamirim</option>
+                        <option value="SALGUEIRO">Salgueiro</option>
+                        <option value="SÃO JOSÉ DO BELMONTE">São José do Belmonte</option>
+                        <option value="SERRITA">Serrita</option>
+                        <option value="TERRA NOVA">Terra Nova</option>
+                        <option value="VERDEJANTE">Verdejante</option>
+                        <option value="EJA CAMPO">EJA Campo</option>
+                        <option value="TRANSCOLAR PE">Transcolar PE</option>
+                        <option value="SIEPE">SIEPE</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Data Limite / Agendamento *</label>
+                    <input type="date" id="agenda-inp-data" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="fecharModalAgendaDemanda()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">Cancelar</button>
+                <button onclick="salvarDemandaAgendaInicio()" class="px-4 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold">Salvar na Agenda</button>
             </div>
         </div>
     </div>
@@ -215,7 +269,7 @@
         <!-- Conteúdo Dinâmico -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
-            <!-- ==================== 1. TELA INICIAL (GRADE 3x3) ==================== -->
+            <!-- ==================== 1. TELA INICIAL (GRADE 3x3 + AGENDA FLUTUANTE) ==================== -->
             <section id="visao-inicio" class="fade-in space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
                     <div>
@@ -227,8 +281,36 @@
                     </div>
                 </div>
 
-                <!-- Grade 3 em 3 colunas -->
+                <!-- Grade 3 em 3 colunas (Municípios, EJA Campo, Transcolar PE, SIEPE) -->
                 <div id="grade-inicio" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+                <!-- AGENDA FLUTUANTE DE DEMANDAS E PENDÊNCIAS -->
+                <div id="agenda-flutuante-inicio" class="card-surface bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xl space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-blue-950 text-amber-400">Agenda Flutuante</span>
+                                <span id="agenda-contador-pendentes" class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800">0 Pendente(s)</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1">📅 Demandas e Pendências com Data</h3>
+                            <p class="text-xs text-slate-500">Acompanhe prazos gerais e pendências sincronizadas dos municípios, EJA Campo, Transcolar PE e SIEPE.</p>
+                        </div>
+                        <button type="button" onclick="abrirModalAgendaDemanda()" class="px-4 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+                            + Nova Demanda
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="agenda-filtro-todas" onclick="filtrarAgendaInicio('todas')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-950 text-white transition">Todas</button>
+                            <button type="button" id="agenda-filtro-pendentes" onclick="filtrarAgendaInicio('pendentes')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">⏳ Pendentes</button>
+                            <button type="button" id="agenda-filtro-concluidas" onclick="filtrarAgendaInicio('concluidas')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">✅ Concluídas</button>
+                        </div>
+                        <span class="text-[11px] text-slate-400 font-medium">Ordenado por data</span>
+                    </div>
+
+                    <div id="lista-agenda-flutuante" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                </div>
             </section>
 
             <!-- ==================== 2. VISÃO DO MUNICÍPIO (COM ESCOLAS E ANEXO III) ==================== -->
@@ -648,6 +730,7 @@
         const SENHA_ACESSO = "Salgueiro";
         const CHAVE_BACKUP_LOCAL = "chefe_transportes_backup_v1";
         const CHAVE_ESCOLAS_EXCLUIDAS = "chefe_transportes_escolas_excluidas_v1";
+        const CHAVE_AGENDA_INICIO = "chefe_transportes_agenda_inicio_v1";
 
         const MUNICIPIOS_LISTA = [
             "CEDRO",
@@ -850,9 +933,16 @@
         const backupInicial = restaurarBackupLocal();
         if (backupInicial?.municipios) {
             MUNICIPIOS_LISTA.forEach(mun => {
-                const escBackup = backupInicial.municipios[mun]?.escolas;
-                if (Array.isArray(escBackup)) {
-                    bancoDados.municipios[mun].escolas = escBackup.filter(e => !escolaEstaExcluida(mun, e));
+                const munBackup = backupInicial.municipios[mun];
+                if (munBackup) {
+                    bancoDados.municipios[mun] = {
+                        ...bancoDados.municipios[mun],
+                        ...munBackup,
+                        escolas: Array.isArray(munBackup.escolas)
+                            ? munBackup.escolas.filter(e => !escolaEstaExcluida(mun, e))
+                            : bancoDados.municipios[mun].escolas,
+                        demandas: Array.isArray(munBackup.demandas) ? munBackup.demandas : []
+                    };
                 }
             });
         }
@@ -884,6 +974,253 @@
         let escolasExpandidas = {};
         let motoristasExpandidos = {};
         let temaAtual = "dia";
+
+        /* ==================== AGENDA FLUTUANTE (TELA INICIAL) ==================== */
+        let filtroAgendaInicio = "todas";
+
+        function dataHojeIso() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function converterDataBrParaIso(dataBr) {
+            if (!dataBr) return dataHojeIso();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dataBr)) return dataBr;
+            const partes = String(dataBr).split("/");
+            if (partes.length === 3) {
+                return `${partes[2]}-${partes[1].padStart(2, "0")}-${partes[0].padStart(2, "0")}`;
+            }
+            return dataHojeIso();
+        }
+
+        function carregarAgendaAvulsaInicio() {
+            try {
+                const raw = localStorage.getItem(CHAVE_AGENDA_INICIO);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (Array.isArray(parsed)) return parsed;
+            } catch (e) {}
+            return [
+                {
+                    id: "ag-seed-1",
+                    titulo: "Conferir fechamento mensal do Anexo III e rotas pendentes",
+                    local: "GERAL",
+                    dataIso: dataHojeIso(),
+                    resolvida: false
+                }
+            ];
+        }
+
+        function salvarAgendaAvulsaInicio(lista) {
+            try {
+                localStorage.setItem(CHAVE_AGENDA_INICIO, JSON.stringify(lista));
+            } catch (e) {}
+        }
+
+        function obterItensAgendaInicio() {
+            const itens = [];
+
+            // 1. Demandas avulsas da agenda inicial
+            for (const item of carregarAgendaAvulsaInicio()) {
+                itens.push({
+                    uid: `avulsa::${item.id}`,
+                    origem: "avulsa",
+                    id: item.id,
+                    municipio: null,
+                    titulo: item.titulo,
+                    local: item.local || "GERAL",
+                    dataIso: converterDataBrParaIso(item.dataIso || item.data),
+                    resolvida: Boolean(item.resolvida)
+                });
+            }
+
+            // 2. Demandas registradas dentro de cada município
+            for (const mun of MUNICIPIOS_LISTA) {
+                const demandas = bancoDados.municipios?.[mun]?.demandas || [];
+                for (const d of demandas) {
+                    itens.push({
+                        uid: `mun::${mun}::${d.id}`,
+                        origem: "municipio",
+                        id: d.id,
+                        municipio: mun,
+                        titulo: d.texto,
+                        local: mun,
+                        dataIso: converterDataBrParaIso(d.data),
+                        resolvida: Boolean(d.resolvida)
+                    });
+                }
+            }
+
+            return itens.sort((a, b) => a.dataIso.localeCompare(b.dataIso));
+        }
+
+        function formatarBlocoDataAgenda(dataIso) {
+            const meses = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+            const partes = String(dataIso || "").split("-");
+            if (partes.length !== 3) return { dia: "--", mes: "---", ano: "" };
+            const mesIdx = Math.max(0, Math.min(11, parseInt(partes[1], 10) - 1));
+            return {
+                dia: partes[2],
+                mes: meses[mesIdx],
+                ano: partes[0]
+            };
+        }
+
+        function filtrarAgendaInicio(tipo) {
+            filtroAgendaInicio = tipo;
+            ["todas", "pendentes", "concluidas"].forEach(k => {
+                const btn = document.getElementById(`agenda-filtro-${k}`);
+                if (!btn) return;
+                if (k === tipo) {
+                    btn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-950 text-white transition";
+                } else {
+                    btn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+                }
+            });
+            renderizarAgendaFlutuanteInicio();
+        }
+
+        function abrirModalAgendaDemanda() {
+            const inpData = document.getElementById("agenda-inp-data");
+            if (inpData && !inpData.value) inpData.value = dataHojeIso();
+            document.getElementById("modal-agenda-demanda").classList.remove("hidden");
+        }
+
+        function fecharModalAgendaDemanda() {
+            document.getElementById("modal-agenda-demanda").classList.add("hidden");
+        }
+
+        function salvarDemandaAgendaInicio() {
+            const titulo = document.getElementById("agenda-inp-titulo").value.trim();
+            const local = document.getElementById("agenda-inp-local").value;
+            const dataIso = document.getElementById("agenda-inp-data").value || dataHojeIso();
+
+            if (!titulo) {
+                mostrarToast("Digite a descrição da demanda ou pendência.", "⚠️");
+                return;
+            }
+
+            if (MUNICIPIOS_LISTA.includes(local)) {
+                const mun = bancoDados.municipios[local];
+                if (!Array.isArray(mun.demandas)) mun.demandas = [];
+                const [y, m, d] = dataIso.split("-");
+                const dataBr = `${d}/${m}/${y}`;
+                mun.demandas.unshift({ id: "dem-" + Date.now(), texto: titulo, data: dataBr, resolvida: false });
+                if (typeof window.salvarMunicipioSupabase === "function") {
+                    window.salvarMunicipioSupabase({ municipio: local, dados: mun });
+                }
+                persistirAlteracoes();
+            } else {
+                const lista = carregarAgendaAvulsaInicio();
+                lista.unshift({ id: "ag-" + Date.now(), titulo, local, dataIso, resolvida: false });
+                salvarAgendaAvulsaInicio(lista);
+            }
+
+            document.getElementById("agenda-inp-titulo").value = "";
+            fecharModalAgendaDemanda();
+            renderizarAgendaFlutuanteInicio();
+            renderizarGradeInicio();
+            mostrarToast("Demanda adicionada à agenda!");
+        }
+
+        function alternarItemAgendaInicio(origem, municipio, id) {
+            if (origem === "municipio" && municipio) {
+                const mun = bancoDados.municipios?.[municipio];
+                const dem = (mun?.demandas || []).find(d => String(d.id) === String(id));
+                if (dem) {
+                    dem.resolvida = !dem.resolvida;
+                    if (typeof window.salvarMunicipioSupabase === "function") {
+                        window.salvarMunicipioSupabase({ municipio, dados: mun });
+                    }
+                    persistirAlteracoes();
+                }
+            } else {
+                const lista = carregarAgendaAvulsaInicio().map(item =>
+                    String(item.id) === String(id) ? { ...item, resolvida: !item.resolvida } : item
+                );
+                salvarAgendaAvulsaInicio(lista);
+            }
+            renderizarAgendaFlutuanteInicio();
+            renderizarGradeInicio();
+        }
+
+        function excluirItemAgendaInicio(origem, municipio, id) {
+            if (origem === "municipio" && municipio) {
+                const mun = bancoDados.municipios?.[municipio];
+                if (mun) {
+                    mun.demandas = (mun.demandas || []).filter(d => String(d.id) !== String(id));
+                    if (typeof window.salvarMunicipioSupabase === "function") {
+                        window.salvarMunicipioSupabase({ municipio, dados: mun });
+                    }
+                    persistirAlteracoes();
+                }
+            } else {
+                const lista = carregarAgendaAvulsaInicio().filter(item => String(item.id) !== String(id));
+                salvarAgendaAvulsaInicio(lista);
+            }
+            renderizarAgendaFlutuanteInicio();
+            renderizarGradeInicio();
+            mostrarToast("Item removido da agenda.", "🗑️");
+        }
+
+        function renderizarAgendaFlutuanteInicio() {
+            const container = document.getElementById("lista-agenda-flutuante");
+            const badgePend = document.getElementById("agenda-contador-pendentes");
+            if (!container) return;
+
+            const todos = obterItensAgendaInicio();
+            const pendentesQtd = todos.filter(i => !i.resolvida).length;
+            if (badgePend) {
+                badgePend.textContent = `${pendentesQtd} Pendente(s)`;
+                badgePend.className = pendentesQtd > 0
+                    ? "px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-800"
+                    : "px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800";
+            }
+
+            const filtrados = todos.filter(item => {
+                if (filtroAgendaInicio === "pendentes") return !item.resolvida;
+                if (filtroAgendaInicio === "concluidas") return item.resolvida;
+                return true;
+            });
+
+            if (filtrados.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-6">Nenhuma demanda neste filtro.</div>`;
+                return;
+            }
+
+            const hoje = dataHojeIso();
+
+            container.innerHTML = filtrados.map(item => {
+                const dt = formatarBlocoDataAgenda(item.dataIso);
+                const atrasada = !item.resolvida && item.dataIso < hoje;
+                return `
+                    <div class="agenda-flutuante-card card-subsurface bg-white rounded-2xl border ${item.resolvida ? 'border-emerald-200 opacity-75' : (atrasada ? 'border-rose-300' : 'border-slate-200')} p-4 flex items-center gap-3.5">
+                        <div class="w-14 shrink-0 rounded-xl ${item.resolvida ? 'bg-emerald-700' : (atrasada ? 'bg-rose-600' : 'bg-blue-950')} text-white text-center py-2 px-1">
+                            <span class="block text-base font-black leading-none">${escAttr(dt.dia)}</span>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mt-0.5">${escAttr(dt.mes)}</span>
+                            <span class="block text-[9px] text-slate-300">${escAttr(dt.ano)}</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-amber-500/15 text-amber-700">${escAttr(item.local)}</span>
+                                ${atrasada ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-rose-100 text-rose-700">Atrasada</span>` : ''}
+                            </div>
+                            <p class="text-xs font-bold text-slate-900 ${item.resolvida ? 'line-through text-slate-400' : ''} break-words">${escAttr(item.titulo)}</p>
+                        </div>
+                        <div class="flex flex-col gap-1 shrink-0">
+                            <button type="button" onclick="alternarItemAgendaInicio('${item.origem}', ${item.municipio ? `'${item.municipio}'` : 'null'}, '${item.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold" title="Concluir / Reabrir">
+                                ${item.resolvida ? '↩️' : '✅'}
+                            </button>
+                            <button type="button" onclick="excluirItemAgendaInicio('${item.origem}', ${item.municipio ? `'${item.municipio}'` : 'null'}, '${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="Excluir">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
 
         function sincronizarListaInativos() {
             const lista = Array.isArray(bancoDados?.eja?.motoristas) ? bancoDados.eja.motoristas : [];
@@ -1036,12 +1373,14 @@
             document.getElementById("visao-inicio").classList.remove("hidden");
             document.getElementById("btn-voltar-inicio").classList.add("hidden");
             renderizarGradeInicio();
+            renderizarAgendaFlutuanteInicio();
         }
 
         function atualizarTelaAtiva() {
             atualizarContadoresEja();
             if (!document.getElementById("visao-inicio").classList.contains("hidden")) {
                 renderizarGradeInicio();
+                renderizarAgendaFlutuanteInicio();
             } else if (!document.getElementById("visao-municipio").classList.contains("hidden") && municipioAtual) {
                 renderizarMunicipio(municipioAtual);
             } else if (!document.getElementById("visao-eja").classList.contains("hidden")) {
@@ -2771,6 +3110,7 @@
 
         canalSync.subscribe();
         carregarSupabase();
+        renderizarAgendaFlutuanteInicio();
     </script>
 </body>
 </html>
